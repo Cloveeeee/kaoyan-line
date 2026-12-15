@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>考研分数线整理与查询</title>
+  <meta name="description" content="面向考研学子的分数线整理查询：覆盖各高校各专业历年分数线、考试科目、各科分数要求与分数分析，并对网络多种说法给出可信度百分比排序。">
+  <style>
+/* ============================================================
+   styles.css — 清新 · 大气
+   ============================================================ */
+:root {
+  --bg: #f4f7fc;
+  --bg-2: #ffffff;
+  --card: #ffffff;
+  --card-2: #f8fafd;
+  --line: #e7ebf4;
+  --line-strong: #d5deed;
+  --text: #17233a;
+  --text-dim: #5f6f8a;
+  --text-dim2: #93a1b8;
+  --accent: #2563eb;
+  --accent-2: #7c3aed;
+  --ok: #059669;
+  --warn: #d97706;
+  --danger: #dc2626;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 18px 46px -30px rgba(15, 23, 42, 0.34);
+  --shadow-sm: 0 2px 12px -8px rgba(15, 23, 42, 0.22);
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background:
+    radial-gradient(1200px 520px at 86% -12%, rgba(37, 99, 235, 0.13), transparent 62%),
+    radial-gradient(940px 460px at -4% 2%, rgba(124, 58, 237, 0.11), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  line-height: 1.75;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+}
+
+/* 顶部渐变装饰条，增强“大气”的开场感 */
+body::before {
+  content: "";
+  position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 10;
+  background: linear-gradient(90deg, #2563eb, #7c3aed 45%, #06b6d4);
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 26px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Header ---------- */
+.site-header { padding: 54px 0 20px; }
+.brand { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.brand-text { flex: 1 1 420px; min-width: 0; }
+h1 {
+  font-size: clamp(26px, 3.7vw, 38px);
+  margin: 0; letter-spacing: -0.4px; font-weight: 800; line-height: 1.22;
+}
+.tagline { color: var(--text-dim); font-size: 14.5px; margin: 8px 0 0; }
+
+.header-actions { margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  border: 1px solid var(--line-strong); background: #fff; color: var(--text);
+  padding: 10px 18px; border-radius: 12px; font-size: 14.5px; cursor: pointer;
+  transition: 0.16s ease; font-family: inherit; white-space: nowrap; font-weight: 500;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent; color: #fff; font-weight: 600;
+  box-shadow: 0 12px 26px -12px rgba(37, 99, 235, 0.75);
+}
+.btn-primary:hover { color: #fff; border-color: transparent; }
+.btn-ghost { background: #fff; }
+.btn-sm { padding: 6px 13px; font-size: 13px; border-radius: 10px; }
+.btn-out { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- Banner ---------- */
+.disclaimer {
+  margin: 20px 0 0; padding: 14px 18px; border-radius: var(--radius-sm);
+  background: #fffaeb; border: 1px solid #fde9b4; color: #8a5b06; font-size: 13px;
+}
+
+/* ---------- Search panel ---------- */
+.search-panel {
+  margin-top: 26px; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow);
+}
+.search-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.search-input-wrap { position: relative; flex: 1 1 360px; }
+#q {
+  width: 100%; padding: 17px 18px 17px 50px; font-size: 16.5px; color: var(--text);
+  background: #fff; border: 1px solid var(--line-strong); border-radius: 14px;
+  font-family: inherit; outline: none; transition: 0.16s;
+}
+#q:focus { border-color: var(--accent); box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.13); }
+#q::placeholder { color: var(--text-dim2); }
+.search-icon {
+  position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+  color: var(--text-dim2); font-size: 17px; pointer-events: none;
+}
+.filters { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+select {
+  background: #fff; color: var(--text); border: 1px solid var(--line-strong);
+  border-radius: 11px; padding: 10px 13px; font-size: 14px; font-family: inherit; outline: none;
+}
+select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12); }
+#major {
+  flex: 1 1 240px; background: #fff; color: var(--text); border: 1px solid var(--line-strong);
+  border-radius: 11px; padding: 10px 13px; font-size: 14px; font-family: inherit; outline: none;
+}
+.chips { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 16px; }
+.chip {
+  font-size: 13px; padding: 7px 14px; border-radius: 999px;
+  background: #eff5ff; border: 1px solid #d9e6ff; color: #1d4ed8;
+  cursor: pointer; transition: 0.16s;
+}
+.chip:hover { background: #e2ecff; transform: translateY(-1px); }
+
+/* ---------- Results ---------- */
+#results { margin-top: 30px; }
+.panel {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 26px; margin-bottom: 20px; box-shadow: var(--shadow);
+}
+.panel-title { display: flex; align-items: center; gap: 10px; font-size: 17.5px; font-weight: 750; margin: 0 0 6px; letter-spacing: -0.2px; }
+.panel-sub { color: var(--text-dim); font-size: 13.5px; margin: 0 0 18px; }
+
+.badge {
+  display: inline-block; font-size: 12px; padding: 4px 11px; border-radius: 999px;
+  background: #f1f5f9; border: 1px solid var(--line); color: var(--text-dim);
+}
+.badge-blue { background: #eff5ff; border-color: #d9e6ff; color: #1d4ed8; }
+.badge-green { background: #ecfdf5; border-color: #bbf7d0; color: #047857; }
+.badge-amber { background: #fffaeb; border-color: #fde9b4; color: #8a5b06; }
+
+.q-summary { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+
+/* ---------- AI hero (备用) ---------- */
+.ai-hero { background: linear-gradient(135deg, #f1f6ff 0%, #f8f3ff 100%); border: 1px solid #dfe8ff; }
+.ai-hero .panel-title { color: #1d4ed8; }
+.ai-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+
+/* ---------- Conclusion cards ---------- */
+.conclusions { display: grid; gap: 16px; }
+.conc {
+  display: grid; grid-template-columns: 112px 1fr; gap: 20px;
+  background: var(--card-2); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 20px; position: relative; overflow: hidden;
+}
+.conc.rank-1 { border-color: #a7f3d0; background: #f7fdfb; }
+.conc.rank-2 { border-color: #cddffd; }
+.conc.rank-3 { border-color: var(--line); }
+.conc.rank-1::before, .conc.rank-2::before, .conc.rank-3::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+}
+.conc.rank-1::before { background: var(--ok); }
+.conc.rank-2::before { background: var(--accent); }
+.conc.rank-3::before { background: var(--text-dim2); }
+
+.ring {
+  width: 106px; height: 106px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--rc, var(--accent)) calc(var(--p, 60) * 1%), #e8eef8 0);
+  position: relative;
+}
+.ring::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: #fff; }
+.ring-inner { position: relative; z-index: 1; text-align: center; line-height: 1.12; }
+.ring-num { font-size: 26px; font-weight: 800; }
+.ring-num small { font-size: 12px; font-weight: 600; }
+.ring-cap { font-size: 10.5px; color: var(--text-dim2); letter-spacing: 0.3px; }
+
+.conc-body h3 { margin: 2px 0 6px; font-size: 16px; }
+.conc-value { font-size: 23px; font-weight: 800; letter-spacing: 0.2px; margin: 2px 0 8px; }
+.conc-value .unit { font-size: 13px; font-weight: 500; color: var(--text-dim); }
+.conc p { margin: 0 0 10px; font-size: 13.5px; color: var(--text-dim); }
+.factor-bars { display: grid; gap: 6px; }
+.factor { display: grid; grid-template-columns: 84px 1fr 44px; gap: 8px; align-items: center; font-size: 12px; }
+.factor span:first-child { color: var(--text-dim2); }
+.bar { height: 6px; border-radius: 4px; background: #e8eef8; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.factor span:last-child { text-align: right; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+/* ---------- Tables ---------- */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+.table-scroll { max-height: 430px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 460px; }
+th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th {
+  background: #f8fafd; color: var(--text-dim); font-weight: 650; font-size: 12.5px;
+  position: sticky; top: 0; z-index: 1;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #f5f9ff; }
+td.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-size: 12.5px; color: #4f46e5; }
+.trend-up { color: var(--danger); }
+.trend-down { color: var(--ok); }
+.trend-flat { color: var(--text-dim); }
+
+/* ---------- Chart ---------- */
+.chart-wrap { overflow-x: auto; padding-bottom: 6px; }
+.chart { display: flex; align-items: flex-end; gap: 9px; height: 216px; padding: 10px 4px 0; min-width: 100%; }
+.chart .col {
+  flex: 1 0 auto; min-width: 40px; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end; gap: 6px; height: 100%;
+}
+.chart .stack { width: 100%; max-width: 32px; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+.chart .bar-fill {
+  width: 100%; border-radius: 7px 7px 0 0;
+  background: linear-gradient(180deg, #9dc0fc, #c9b8f8); min-height: 4px;
+  transition: height 0.5s ease;
+}
+.chart .bar-fill.best { background: linear-gradient(180deg, var(--ok), #6ee7b7); }
+.chart .bar-val { font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.chart .bar-lbl { font-size: 11.5px; color: var(--text-dim2); }
+
+/* ---------- Analysis ---------- */
+.analysis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.stat { background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.stat .k { font-size: 12.5px; color: var(--text-dim2); }
+.stat .v { font-size: 22px; font-weight: 800; margin-top: 4px; }
+.stat .v small { font-size: 12.5px; font-weight: 500; color: var(--text-dim); }
+.notes { margin: 16px 0 0; padding-left: 18px; color: var(--text-dim); font-size: 13.5px; }
+.notes li { margin-bottom: 7px; }
+
+/* ---------- Evidence ---------- */
+.evidence { display: grid; gap: 11px; }
+.ev {
+  display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+  background: var(--card-2); border: 1px solid var(--line); border-radius: 14px;
+  padding: 13px 16px; font-size: 13px;
+}
+.ev .ev-name { font-weight: 650; }
+.ev .ev-meta { color: var(--text-dim2); font-size: 12px; margin-top: 3px; word-break: break-all; }
+.auth { font-size: 12px; padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
+.auth.high { background: #ecfdf5; color: #047857; border: 1px solid #bbf7d0; }
+.auth.mid { background: #eff5ff; color: #1d4ed8; border: 1px solid #d9e6ff; }
+.auth.low { background: #f1f5f9; color: var(--text-dim); border: 1px solid var(--line); }
+
+/* ---------- Official links ---------- */
+.links { display: grid; gap: 11px; }
+.link-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;
+  background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+}
+.link-row .lk-name { font-weight: 650; font-size: 14px; }
+.link-row .lk-meta { color: var(--text-dim2); font-size: 12px; margin-top: 3px; word-break: break-all; }
+.live-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+/* ---------- Source badge ---------- */
+.src-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 5px 13px; border-radius: 999px; }
+.src-badge.local { background: #ecfdf5; border: 1px solid #bbf7d0; color: #047857; }
+.src-badge.builtin { background: #fffaeb; border: 1px solid #fde9b4; color: #8a5b06; }
+
+/* ---------- Dialog ---------- */
+dialog {
+  border: 1px solid var(--line); background: #fff; color: var(--text);
+  border-radius: var(--radius); padding: 0; max-width: 600px; width: calc(100% - 32px);
+  box-shadow: 0 40px 90px -30px rgba(15, 23, 42, 0.45);
+}
+dialog::backdrop { background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(3px); }
+.dlg-head { padding: 20px 24px 14px; border-bottom: 1px solid var(--line); }
+.dlg-head h2 { margin: 0; font-size: 18px; }
+.dlg-body { padding: 20px 24px; }
+.field { margin-bottom: 15px; }
+.field label { display: block; font-size: 13.5px; color: var(--text-dim); margin-bottom: 7px; }
+.field input, .field textarea, .field select {
+  width: 100%; background: #fff; color: var(--text); border: 1px solid var(--line-strong);
+  border-radius: 11px; padding: 11px 13px; font-size: 14px; font-family: inherit; outline: none;
+}
+.field textarea { min-height: 120px; resize: vertical; font-family: var(--mono); font-size: 12.5px; }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12); }
+.dlg-foot { padding: 16px 24px 22px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.hint { font-size: 12.5px; color: var(--text-dim2); margin-top: 7px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.tab {
+  padding: 8px 14px; font-size: 13.5px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--line-strong); background: #fff; color: var(--text-dim);
+}
+.tab.active { background: #eff5ff; border-color: #d9e6ff; color: #1d4ed8; }
+
+/* ---------- 后台记录（无界面入口，样式保留） ---------- */
+.db-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.db-list { display: grid; gap: 8px; margin-top: 14px; max-height: 240px; overflow-y: auto; }
+.db-item {
+  display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
+  background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
+  padding: 11px 13px; font-size: 13px;
+}
+.db-item .db-t { font-weight: 650; }
+.db-item .db-m { color: var(--text-dim2); font-size: 12px; margin-top: 3px; }
+.db-count { font-size: 12.5px; color: var(--text-dim2); margin-top: 10px; }
+.btn-del { padding: 5px 11px; font-size: 12px; border-radius: 9px; }
+
+/* ---------- Misc ---------- */
+.empty { text-align: center; color: var(--text-dim2); padding: 40px 10px; font-size: 14.5px; }
+.spinner {
+  width: 36px; height: 36px; border-radius: 50%; margin: 0 auto 12px;
+  border: 3px solid #e8eef8; border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin-inline { display: inline-block; animation: spin 0.8s linear infinite; }
+details { margin-top: 14px; }
+summary { cursor: pointer; color: var(--text-dim); font-size: 13.5px; font-weight: 500; }
+summary:hover { color: var(--accent); }
+details p { color: var(--text-dim); font-size: 13.5px; }
+.site-footer { padding: 34px 0 54px; color: var(--text-dim2); font-size: 13px; text-align: center; }
+.toast {
+  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(20px);
+  background: #17233a; color: #fff; padding: 12px 20px; border-radius: 12px;
+  font-size: 14px; opacity: 0; transition: 0.25s; pointer-events: none; z-index: 99;
+  box-shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.65);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 680px) {
+  .wrap { padding: 0 18px; }
+  .site-header { padding: 40px 0 16px; }
+  .conc { grid-template-columns: 1fr; }
+  .ring { margin: 0 auto; }
+  .header-actions { margin-left: 0; width: 100%; }
+  .db-form { grid-template-columns: 1fr; }
+  .link-row { grid-template-columns: 1fr; }
+  .factor { grid-template-columns: 78px 1fr 40px; }
+}
+
+</style>
+  <style>
+/* ============================================================
+   browse.css — 浏览 / 下钻 模式样式
+   校名 → 全部专业（门类 + 一级学科）；专业 → 开设院校（可排序）；未匹配 → 相近推荐
+   ============================================================ */
+
+.bgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+  gap: 14px;
+  margin-top: 4px;
+}
+
+/* 可点击卡片（button 需重置默认外观） */
+.bcard {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  cursor: pointer;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 15px 17px;
+  font-family: inherit;
+  color: var(--text);
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+.bcard:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -22px rgba(15, 23, 42, 0.55);
+}
+.bcard:active { transform: translateY(0); }
+.bcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bc-name { font-weight: 700; font-size: 15px; line-height: 1.35; }
+.bc-line { font-size: 13.5px; color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
+.bc-range { font-size: 12px; color: var(--text-dim2); min-height: 15px; }
+.bc-go { font-size: 12px; color: var(--text-dim2); margin-top: 4px; }
+
+/* 学校视图：门类卡片内嵌一级学科 */
+.bcard.bc-static {
+  padding: 0;
+  overflow: hidden;
+  cursor: default;
+  display: block;
+}
+.bcard.bc-static:hover { transform: none; box-shadow: var(--shadow-sm); }
+.bc-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 15px 17px 11px;
+  font-family: inherit;
+  color: var(--text);
+  cursor: pointer;
+}
+.bc-main:hover .bc-name { color: var(--accent); }
+.flwrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 15px 14px;
+  border-top: 1px dashed var(--line);
+  margin-top: 2px;
+  padding-top: 10px;
+}
+.flchip {
+  font-size: 11.5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f4f7fc;
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  cursor: pointer;
+  font-family: inherit;
+  transition: 0.15s ease;
+}
+.flchip:hover { background: #eff5ff; border-color: #bfd6ff; color: #1d4ed8; }
+
+/* 分组标题 */
+.bgroup { margin-top: 20px; }
+.bgroup-t {
+  display: inline-block;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  background: #f1f5f9;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 13px;
+  margin-bottom: 11px;
+  font-weight: 600;
+}
+
+/* 排序条 */
+.sortbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 18px; }
+.sortbar-t { font-size: 12.5px; color: var(--text-dim2); }
+.sortchip {
+  font-size: 12.5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-family: inherit;
+  transition: 0.15s ease;
+}
+.sortchip:hover { border-color: var(--accent); color: var(--accent); }
+.sortchip.on { background: #eff5ff; border-color: #bfd6ff; color: #1d4ed8; font-weight: 650; }
+
+/* 详情页返回 */
+.crumb { margin-top: 12px; }
+.linkbtn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.linkbtn:hover { text-decoration: underline; }
+
+@media (max-width: 680px) {
+  .bgrid { grid-template-columns: 1fr 1fr; gap: 11px; }
+  .bc-name { font-size: 14px; }
+}
+
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-text">
+          <h1>考研分数线整理与查询</h1>
+          <p class="tagline">按院校浏览全部专业 · 按专业查看开设院校 · 历年分数线与多说法可信度排序</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-ghost" id="btn-settings">⚙️ 设置</button>
+        </div>
+      </div>
+      <p class="disclaimer">
+        ⚠️ 本页内置数据为公开资料整理的<b>参考值</b>，“真实可能性百分比”为启发式可信度评分（非官方概率）。最终请以
+        <b>中国研究生招生信息网（yz.chsi.com.cn）</b> 及报考院校研究生院官网公布文件为准。
+      </p>
+    </header>
+
+    <main>
+      <section class="search-panel" aria-label="搜索">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input id="q" type="search" autocomplete="off"
+                   placeholder="输入关键词，例如：复旦大学 计算机科学与技术 / 北京大学 金融学 / 四川大学 会计专硕"
+                   aria-label="搜索学校或专业">
+          </div>
+          <button class="btn btn-primary" id="btn-search">搜索</button>
+        </div>
+
+        <div class="filters">
+          <label for="major" class="sr-only" style="display:none">专业关键词</label>
+          <input id="major" type="search" autocomplete="off" placeholder="（可选）细分专业，如：计算机应用技术"
+                 aria-label="细分专业" style="flex:1 1 220px;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px;font-family:inherit;outline:none">
+          <select id="year" aria-label="年份"></select>
+          <select id="type" aria-label="学位类型">
+            <option value="academic">学术学位（学硕）</option>
+            <option value="professional">专业学位（专硕）</option>
+          </select>
+          <select id="zone" aria-label="地区">
+            <option value="A">A 区</option>
+            <option value="B">B 区</option>
+          </select>
+        </div>
+
+        <div class="chips" id="chips" aria-label="示例查询"></div>
+      </section>
+
+      <section id="results" aria-live="polite"></section>
+    </main>
+
+    <footer class="site-footer">
+      仅供考研学子参考 · 数据以官方发布为准 · 祝你一战上岸 🎓
+    </footer>
+  </div>
+
+  <dialog id="dlg">
+    <div class="dlg-head">
+      <h2>⚙️ 接入大模型 API（可选）</h2>
+    </div>
+    <div class="dlg-body">
+      <p class="hint">填写 OpenAI 兼容接口即可让页面调用大模型联网整理真实分数线。密钥仅保存在本机浏览器（localStorage），不会上传到任何服务器。</p>
+      <div class="field">
+        <label for="api-base">接口地址（Base URL）</label>
+        <input id="api-base" type="text" placeholder="https://api.openai.com/v1">
+        <p class="hint">示例：OpenAI https://api.openai.com/v1 · DeepSeek https://api.deepseek.com/v1 · 通义/智谱等兼容接口同理</p>
+      </div>
+      <div class="field">
+        <label for="api-key">API Key</label>
+        <input id="api-key" type="password" placeholder="sk-...">
+      </div>
+      <div class="field">
+        <label for="api-model">模型名称</label>
+        <input id="api-model" type="text" placeholder="gpt-4o-mini / deepseek-chat ...">
+      </div>
+      <p class="hint">⚠️ 浏览器直连第三方接口可能受 CORS 限制；若调用失败，页面会自动回退到内置参考数据，不影响正常使用。</p>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" id="btn-clear">清除</button>
+      <button class="btn" id="btn-close">关闭</button>
+      <button class="btn btn-primary" id="btn-save">保存</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+/* ============================================================
+   data.js — 内置知识库（参考数据）
+   说明：以下为公开资料整理形成的【参考值】，非官方发布。
+   请以中国研究生招生信息网（yz.chsi.com.cn）及各招生单位
+   研究生院官网公布的最新文件为准。
+   ============================================================ */
+window.KY = {
+  meta: {
+    version: "2026.12",
+    disclaimer:
+      "内置数据为公开资料整理形成的参考值，非官方发布。请以中国研究生招生信息网（yz.chsi.com.cn）及各招生单位研究生院官网公布的最新文件为准。",
+    method:
+      "可信度百分比 = 来源权威度(35%) + 年份接近度(20%) + 样本一致性(25%) + 与国家线一致性(20%) 加权后归一化，属启发式估计，不代表官方概率。",
+    historyNote:
+      "国家线历史数据覆盖 2003–2024 年（A区·学硕总分）。其中 2003–2018 年为公开资料整理的历史参考值，可能存在转录或记忆误差，务必以研招网与院校官网为准。2000–2002 年未采用现行统一按学科门类划线的口径，故不提供。",
+    fieldNote:
+      "各校开设学科方向为示意性整理（用于按校浏览与下钻），非官方招生目录；具体招生专业、研究方向与考试科目请以院校研究生招生专业目录为准。"
+  },
+
+  /* ===== 学科门类（学术学位）===== */
+  disciplines: [
+    {
+      code: "01", name: "哲学",
+      aliases: ["哲学", "马克思主义哲学", "中国哲学", "外国哲学", "逻辑学", "伦理学", "美学", "宗教学", "科学技术哲学"]
+    },
+    {
+      code: "02", name: "经济学",
+      aliases: ["理论经济学", "应用经济学", "经济学", "金融学", "金融", "国际贸易", "财政学", "税务", "数量经济学", "产业经济学", "区域经济学", "统计学", "保险", "资产评估", "国际商务"]
+    },
+    {
+      code: "03", name: "法学",
+      aliases: ["马克思主义理论", "政治学", "社会学", "民族学", "公安学", "社会工作", "思想政治教育", "国际关系", "法学", "法律", "宪法学", "刑法学", "民商法"]
+    },
+    {
+      code: "04", name: "教育学",
+      aliases: ["教育学", "课程与教学论", "教育技术学", "心理学", "应用心理", "汉语国际教育", "教育"]
+    },
+    {
+      code: "05", name: "文学",
+      aliases: ["中国语言文学", "汉语言文学", "汉语言", "外国语言文学", "英语语言文学", "翻译", "新闻传播学", "新闻学", "传播学", "出版", "语言学", "俄语", "日语", "德语", "法语", "文学"]
+    },
+    {
+      code: "06", name: "历史学",
+      aliases: ["考古学", "中国史", "世界史", "文物与博物馆", "历史学", "历史"]
+    },
+    {
+      code: "07", name: "理学",
+      aliases: ["数学", "物理学", "化学", "生物学", "地理学", "天文学", "大气科学", "海洋科学", "地质学", "生态学", "系统科学", "理学"]
+    },
+    {
+      code: "08", name: "工学",
+      aliases: ["计算机科学与技术", "计算机", "软件工程", "网络空间安全", "人工智能", "电子信息", "信息与通信工程", "电子科学与技术", "机械工程", "机械", "材料科学与工程", "材料", "土木工程", "土木", "建筑学", "建筑", "化学工程", "能源动力", "电气工程", "自动化", "控制科学与工程", "环境科学与工程", "航空宇航", "交通运输工程", "水利工程", "测绘", "冶金", "矿业工程", "核科学", "食品科学与工程", "城乡规划", "风景园林", "仪器科学", "动力工程", "船舶", "工学", "工程"]
+    },
+    {
+      code: "09", name: "农学",
+      aliases: ["作物学", "园艺学", "农业资源与环境", "植物保护", "畜牧学", "兽医学", "林学", "水产", "草学", "农学"]
+    },
+    {
+      code: "10", name: "医学",
+      aliases: ["临床医学", "口腔医学", "公共卫生与预防医学", "护理学", "药学", "中药学", "中医学", "基础医学", "麻醉学", "影像医学", "检验医学", "中西医结合", "医学"]
+    },
+    { code: "11", name: "军事学", aliases: ["军事学", "军事"] },
+    {
+      code: "12", name: "管理学",
+      aliases: ["管理科学与工程", "工商管理", "公共管理", "会计学", "会计", "图书情报", "工程管理", "旅游管理", "农林经济管理", "审计", "管理学"]
+    },
+    {
+      code: "13", name: "艺术学",
+      aliases: ["音乐", "美术", "设计学", "戏剧与影视学", "舞蹈", "书法", "广播电视", "艺术学", "艺术"]
+    },
+    { code: "0403", name: "体育学", aliases: ["体育学", "体育", "运动训练", "民族传统体育"] }
+  ],
+
+  /* ===== 国家线：学术学位 A 区 总分（参考值）=====
+     2003–2018 为历史整理参考值（可能存在误差），2019–2024 为重点校核年份 */
+  nationalAcademic: {
+    /* —— 历史参考区间（整理值，使用时请核对官方公布口径）—— */
+    2003: { 哲学: 280, 经济学: 305, 法学: 305, 教育学: 290, 文学: 325, 历史学: 285, 理学: 285, 工学: 275, 农学: 260, 医学: 285, 军事学: 280, 管理学: 300, 艺术学: 300, 体育学: 285 },
+    2004: { 哲学: 290, 经济学: 310, 法学: 315, 教育学: 305, 文学: 335, 历史学: 295, 理学: 300, 工学: 290, 农学: 275, 医学: 300, 军事学: 290, 管理学: 305, 艺术学: 305, 体育学: 300 },
+    2005: { 哲学: 300, 经济学: 315, 法学: 325, 教育学: 320, 文学: 335, 历史学: 300, 理学: 295, 工学: 290, 农学: 275, 医学: 300, 军事学: 290, 管理学: 315, 艺术学: 315, 体育学: 300 },
+    2006: { 哲学: 305, 经济学: 335, 法学: 335, 教育学: 325, 文学: 350, 历史学: 310, 理学: 305, 工学: 305, 农学: 280, 医学: 310, 军事学: 295, 管理学: 335, 艺术学: 330, 体育学: 305 },
+    2007: { 哲学: 305, 经济学: 325, 法学: 335, 教育学: 305, 文学: 350, 历史学: 295, 理学: 305, 工学: 290, 农学: 275, 医学: 295, 军事学: 300, 管理学: 330, 艺术学: 325, 体育学: 300 },
+    2008: { 哲学: 295, 经济学: 335, 法学: 330, 教育学: 310, 文学: 350, 历史学: 290, 理学: 300, 工学: 300, 农学: 275, 医学: 300, 军事学: 300, 管理学: 330, 艺术学: 320, 体育学: 295 },
+    2009: { 哲学: 280, 经济学: 315, 法学: 305, 教育学: 300, 文学: 340, 历史学: 285, 理学: 280, 工学: 275, 农学: 260, 医学: 285, 军事学: 275, 管理学: 315, 艺术学: 315, 体育学: 285 },
+    2010: { 哲学: 270, 经济学: 330, 法学: 320, 教育学: 310, 文学: 345, 历史学: 280, 理学: 280, 工学: 275, 农学: 260, 医学: 280, 军事学: 280, 管理学: 330, 艺术学: 305, 体育学: 270 },
+    2011: { 哲学: 295, 经济学: 350, 法学: 325, 教育学: 305, 文学: 355, 历史学: 300, 理学: 300, 工学: 300, 农学: 260, 医学: 300, 军事学: 300, 管理学: 350, 艺术学: 320, 体育学: 275 },
+    2012: { 哲学: 290, 经济学: 340, 法学: 315, 教育学: 300, 文学: 345, 历史学: 285, 理学: 290, 工学: 290, 农学: 255, 医学: 295, 军事学: 275, 管理学: 340, 艺术学: 315, 体育学: 265 },
+    2013: { 哲学: 290, 经济学: 340, 法学: 315, 教育学: 310, 文学: 350, 历史学: 295, 理学: 290, 工学: 290, 农学: 255, 医学: 290, 军事学: 275, 管理学: 345, 艺术学: 320, 体育学: 275 },
+    2014: { 哲学: 290, 经济学: 330, 法学: 315, 教育学: 315, 文学: 350, 历史学: 310, 理学: 285, 工学: 285, 农学: 255, 医学: 285, 军事学: 270, 管理学: 335, 艺术学: 320, 体育学: 270 },
+    2015: { 哲学: 280, 经济学: 330, 法学: 310, 教育学: 320, 文学: 345, 历史学: 300, 理学: 275, 工学: 280, 农学: 255, 医学: 285, 军事学: 265, 管理学: 335, 艺术学: 325, 体育学: 265 },
+    2016: { 哲学: 280, 经济学: 325, 法学: 315, 教育学: 320, 文学: 350, 历史学: 315, 理学: 285, 工学: 265, 农学: 255, 医学: 295, 军事学: 265, 管理学: 335, 艺术学: 335, 体育学: 265 },
+    2017: { 哲学: 285, 经济学: 335, 法学: 310, 教育学: 310, 文学: 345, 历史学: 315, 理学: 290, 工学: 260, 农学: 255, 医学: 295, 军事学: 265, 管理学: 340, 艺术学: 335, 体育学: 260 },
+    2018: { 哲学: 280, 经济学: 330, 法学: 320, 教育学: 320, 文学: 345, 历史学: 315, 理学: 280, 工学: 260, 农学: 255, 医学: 300, 军事学: 260, 管理学: 330, 艺术学: 335, 体育学: 265 },
+    /* —— 重点校核区间 —— */
+    2019: { 哲学: 295, 经济学: 345, 法学: 320, 教育学: 325, 文学: 355, 历史学: 325, 理学: 290, 工学: 270, 农学: 255, 医学: 305, 军事学: 270, 管理学: 345, 艺术学: 340, 体育学: 270 },
+    2020: { 哲学: 300, 经济学: 343, 法学: 325, 教育学: 331, 文学: 355, 历史学: 324, 理学: 288, 工学: 264, 农学: 253, 医学: 300, 军事学: 265, 管理学: 345, 艺术学: 347, 体育学: 277 },
+    2021: { 哲学: 299, 经济学: 348, 法学: 321, 教育学: 337, 文学: 355, 历史学: 321, 理学: 280, 工学: 263, 农学: 252, 医学: 299, 军事学: 265, 管理学: 341, 艺术学: 346, 体育学: 281 },
+    2022: { 哲学: 314, 经济学: 360, 法学: 335, 教育学: 351, 文学: 367, 历史学: 336, 理学: 290, 工学: 273, 农学: 252, 医学: 309, 军事学: 265, 管理学: 353, 艺术学: 361, 体育学: 296 },
+    2023: { 哲学: 323, 经济学: 346, 法学: 333, 教育学: 350, 文学: 363, 历史学: 336, 理学: 279, 工学: 273, 农学: 252, 医学: 296, 军事学: 260, 管理学: 340, 艺术学: 362, 体育学: 296 },
+    2024: { 哲学: 333, 经济学: 346, 法学: 331, 教育学: 350, 文学: 365, 历史学: 345, 理学: 288, 工学: 273, 农学: 251, 医学: 309, 军事学: 260, 管理学: 347, 艺术学: 362, 体育学: 313 }
+  },
+
+  /* B 区换算参考：通常总分低于 A 区 10 分，单科低 3 分（满分100）/6 分（满分>100） */
+  bZoneRule: { totalDrop: 10, s1Drop: 3, s2Drop: 6 },
+
+  /* ===== 管理类联考国家线（满分 300 分制，A 区，参考值）=====
+     MBA 组：工商管理 / 公共管理 / 旅游管理 / 工程管理 / 图书情报
+     MPAcc 组：会计 / 审计
+     格式 [总分, 单科(满分100), 单科(满分>100)] */
+  jointLine: {
+    MBA: {
+      2019: [170, 42, 84], 2020: [175, 44, 88], 2021: [174, 44, 88],
+      2022: [170, 42, 84], 2023: [167, 41, 82], 2024: [175, 44, 88]
+    },
+    MPAcc: {
+      2019: [170, 42, 84], 2020: [175, 44, 88], 2021: [179, 45, 90],
+      2022: [193, 48, 96], 2023: [197, 49, 98], 2024: [201, 51, 102]
+    }
+  },
+
+  /* ===== 常见考试科目模板（学术学位，总分 500）===== */
+  subjects: {
+    哲学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）", full: 100, kind: "公共课" },
+      { code: "专业课一", name: "哲学综合（如中国哲学史/马哲原理）", full: 150, kind: "业务课" },
+      { code: "专业课二", name: "哲学综合（如外国哲学/伦理学）", full: 150, kind: "业务课" }
+    ],
+    经济学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201/204", name: "英语（一）/英语（二）", full: 100, kind: "公共课" },
+      { code: "303", name: "数学（三）", full: 150, kind: "业务课" },
+      { code: "专业课", name: "经济学综合（微观+宏观，自命题）", full: 150, kind: "业务课" }
+    ],
+    法学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）", full: 100, kind: "公共课" },
+      { code: "专业课一", name: "法学综合一（如法理学/宪法学）", full: 150, kind: "业务课" },
+      { code: "专业课二", name: "法学综合二（如民法/刑法）", full: 150, kind: "业务课" }
+    ],
+    教育学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）", full: 100, kind: "公共课" },
+      { code: "311", name: "教育学专业基础综合（统考）", full: 300, kind: "业务课" }
+    ],
+    文学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）或第二外国语", full: 100, kind: "公共课" },
+      { code: "专业课一", name: "文学/语言学基础", full: 150, kind: "业务课" },
+      { code: "专业课二", name: "文学/语言学综合", full: 150, kind: "业务课" }
+    ],
+    历史学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）", full: 100, kind: "公共课" },
+      { code: "313", name: "历史学基础（统考）", full: 300, kind: "业务课" }
+    ],
+    理学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）", full: 100, kind: "公共课" },
+      { code: "301/302", name: "数学（一）或数学（二）", full: 150, kind: "业务课" },
+      { code: "专业课", name: "专业课（自命题）", full: 150, kind: "业务课" }
+    ],
+    工学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）", full: 100, kind: "公共课" },
+      { code: "301", name: "数学（一）", full: 150, kind: "业务课" },
+      { code: "408/专业课", name: "408计算机学科专业基础综合（统考）或院校自命题", full: 150, kind: "业务课" }
+    ],
+    农学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）", full: 100, kind: "公共课" },
+      { code: "315/314", name: "化学（农）/数学（农）", full: 150, kind: "业务课" },
+      { code: "专业课", name: "专业基础课（自命题）", full: 150, kind: "业务课" }
+    ],
+    医学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）", full: 100, kind: "公共课" },
+      { code: "306/307/353", name: "西医综合 / 中医综合 / 卫生综合（统考，300分）", full: 300, kind: "业务课" }
+    ],
+    军事学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）", full: 100, kind: "公共课" },
+      { code: "专业课一", name: "业务课一", full: 150, kind: "业务课" },
+      { code: "专业课二", name: "业务课二", full: 150, kind: "业务课" }
+    ],
+    管理学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）", full: 100, kind: "公共课" },
+      { code: "303", name: "数学（三）", full: 150, kind: "业务课" },
+      { code: "专业课", name: "管理学综合（自命题）", full: 150, kind: "业务课" }
+    ],
+    艺术学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）", full: 100, kind: "公共课" },
+      { code: "专业课一", name: "专业基础（含理论）", full: 150, kind: "业务课" },
+      { code: "专业课二", name: "专业技能/创作/史论", full: 150, kind: "业务课" }
+    ],
+    体育学: [
+      { code: "101", name: "思想政治理论", full: 100, kind: "公共课" },
+      { code: "201", name: "英语（一）", full: 100, kind: "公共课" },
+      { code: "专业课一", name: "体育学基础（如运动生理学）", full: 150, kind: "业务课" },
+      { code: "专业课二", name: "体育人文/训练学（自命题）", full: 150, kind: "业务课" }
+    ]
+  },
+
+  /* ===== 热门专业学位（专硕）科目模板 ===== */
+  majorSubjects: [
+    { keys: ["法律硕士", "法硕", "非法学"], title: "法律硕士（非法学）035101", total: 500, subs: [
+      { code: "101", name: "思想政治理论", full: 100 }, { code: "201", name: "英语（一）", full: 100 },
+      { code: "398", name: "法硕联考专业基础（非法学）", full: 150 }, { code: "498", name: "法硕联考综合（非法学）", full: 150 } ] },
+    { keys: ["法律硕士", "法硕", "法学专业"], title: "法律硕士（法学）035102", total: 500, subs: [
+      { code: "101", name: "思想政治理论", full: 100 }, { code: "201", name: "英语（一）", full: 100 },
+      { code: "397", name: "法硕联考专业基础（法学）", full: 150 }, { code: "497", name: "法硕联考综合（法学）", full: 150 } ] },
+    { keys: ["会计硕士", "mpacc", "会计专硕"], title: "会计硕士 MPAcc 1253", total: 300, subs: [
+      { code: "199", name: "管理类联考综合能力（数学+逻辑+写作）", full: 200 }, { code: "204", name: "英语（二）", full: 100 } ] },
+    { keys: ["工商管理", "mba"], title: "工商管理硕士 MBA 1251", total: 300, subs: [
+      { code: "199", name: "管理类联考综合能力", full: 200 }, { code: "204", name: "英语（二）", full: 100 } ] },
+    { keys: ["临床医学专硕", "临床医学"], title: "临床医学专硕 1051", total: 500, subs: [
+      { code: "101", name: "思想政治理论", full: 100 }, { code: "201", name: "英语（一）", full: 100 }, { code: "306", name: "临床医学综合能力（西医）", full: 300 } ] },
+    { keys: ["翻译硕士", "mti", "翻译"], title: "翻译硕士 MTI 0551", total: 500, subs: [
+      { code: "101", name: "思想政治理论", full: 100 }, { code: "211", name: "翻译硕士英语", full: 100 },
+      { code: "357", name: "英语翻译基础", full: 150 }, { code: "448", name: "汉语写作与百科知识", full: 150 } ] },
+    { keys: ["新闻与传播", "新传"], title: "新闻与传播 0552", total: 500, subs: [
+      { code: "101", name: "思想政治理论", full: 100 }, { code: "204", name: "英语（二）", full: 100 },
+      { code: "334", name: "新闻与传播专业基础", full: 150 }, { code: "440", name: "新闻与传播专业基础（综合）", full: 150 } ] },
+    { keys: ["电子信息", "计算机专硕", "软件工程专硕"], title: "电子信息 0854（含计算机/软工方向）", total: 500, subs: [
+      { code: "101", name: "思想政治理论", full: 100 }, { code: "204", name: "英语（二）", full: 100 },
+      { code: "302", name: "数学（二）", full: 150 }, { code: "专业课", name: "专业课（自命题，如数据结构/408）", full: 150 } ] }
+  ],
+
+  /* ===== 院校层次 ===== */
+  selfLineSchools: [
+    "北京大学", "中国人民大学", "清华大学", "北京航空航天大学", "北京理工大学", "中国农业大学", "北京师范大学",
+    "南开大学", "天津大学", "大连理工大学", "东北大学", "吉林大学", "哈尔滨工业大学", "复旦大学", "同济大学",
+    "上海交通大学", "南京大学", "东南大学", "浙江大学", "中国科学技术大学", "厦门大学", "山东大学", "武汉大学",
+    "华中科技大学", "湖南大学", "中南大学", "中山大学", "华南理工大学", "四川大学", "重庆大学", "电子科技大学",
+    "西安交通大学", "西北工业大学", "兰州大学"
+  ],
+  tier985Extra: ["中国海洋大学", "国防科技大学", "中央民族大学", "华东师范大学", "西北农林科技大学"],
+  tier211: [
+    "北京交通大学", "北京工业大学", "北京科技大学", "北京化工大学", "北京邮电大学", "北京林业大学", "北京中医药大学",
+    "北京外国语大学", "中国传媒大学", "中央财经大学", "对外经济贸易大学", "中国政法大学", "华北电力大学",
+    "天津医科大学", "河北工业大学", "太原理工大学", "内蒙古大学", "辽宁大学", "大连海事大学", "延边大学",
+    "东北师范大学", "哈尔滨工程大学", "东北农业大学", "东北林业大学", "华东理工大学", "东华大学", "上海外国语大学",
+    "上海财经大学", "上海大学", "苏州大学", "南京航空航天大学", "南京理工大学", "中国矿业大学", "河海大学",
+    "江南大学", "南京农业大学", "中国药科大学", "南京师范大学", "安徽大学", "合肥工业大学", "福州大学",
+    "南昌大学", "郑州大学", "武汉理工大学", "中国地质大学", "华中农业大学", "华中师范大学", "中南财经政法大学",
+    "湖南师范大学", "暨南大学", "华南师范大学", "广西大学", "海南大学", "西南交通大学", "西南财经大学",
+    "四川农业大学", "西南大学", "贵州大学", "云南大学", "西北大学", "西安电子科技大学", "长安大学",
+    "陕西师范大学", "青海大学", "宁夏大学", "新疆大学", "石河子大学", "西藏大学", "第二军医大学"
+  ],
+
+  /* ===== 院校库：研究生院 / 研招官网入口 =====
+     说明：以下网址为公开整理，可能因学校改版而变更。
+     如无法打开，请使用“研招网院校库”或页面提供的实时检索链接。 */
+  schools: {
+    "北京大学": { alias: "北大", city: "北京", grad: "https://grs.pku.edu.cn/", adm: "https://admission.pku.edu.cn/" },
+    "中国人民大学": { alias: "人大", city: "北京", grad: "https://grs.ruc.edu.cn/", adm: "https://pgs.ruc.edu.cn/" },
+    "清华大学": { alias: "清华", city: "北京", grad: "https://yjsy.tsinghua.edu.cn/", adm: "https://yz.tsinghua.edu.cn/" },
+    "北京航空航天大学": { alias: "北航", city: "北京", grad: "https://graduate.buaa.edu.cn/", adm: "https://yzb.buaa.edu.cn/" },
+    "北京理工大学": { alias: "北理工", city: "北京", grad: "https://grd.bit.edu.cn/", adm: "https://yzb.bit.edu.cn/" },
+    "中国农业大学": { alias: "中国农大/农大", city: "北京", grad: "https://grad.cau.edu.cn/", adm: "https://yzb.cau.edu.cn/" },
+    "北京师范大学": { alias: "北师大", city: "北京", grad: "https://yjsy.bnu.edu.cn/", adm: "https://yzb.bnu.edu.cn/" },
+    "南开大学": { alias: "南开", city: "天津", grad: "https://graduate.nankai.edu.cn/", adm: "https://yzb.nankai.edu.cn/" },
+    "天津大学": { alias: "天大", city: "天津", grad: "https://gs.tju.edu.cn/", adm: "https://yzb.tju.edu.cn/" },
+    "大连理工大学": { alias: "大工", city: "大连", grad: "https://gs.dlut.edu.cn/", adm: "https://gs.dlut.edu.cn/" },
+    "东北大学": { alias: "东大", city: "沈阳", grad: "https://graduate.neu.edu.cn/", adm: "https://graduate.neu.edu.cn/" },
+    "吉林大学": { alias: "吉大", city: "长春", grad: "https://yjsy.jlu.edu.cn/", adm: "https://yzb.jlu.edu.cn/" },
+    "哈尔滨工业大学": { alias: "哈工大", city: "哈尔滨", grad: "https://hitgs.hit.edu.cn/", adm: "https://yzb.hit.edu.cn/" },
+    "复旦大学": { alias: "复旦", city: "上海", grad: "https://gs.fudan.edu.cn/", adm: "https://gsao.fudan.edu.cn/" },
+    "同济大学": { alias: "同济", city: "上海", grad: "https://gs.tongji.edu.cn/", adm: "https://yz.tongji.edu.cn/" },
+    "上海交通大学": { alias: "上交/上海交大", city: "上海", grad: "https://gs.sjtu.edu.cn/", adm: "https://yzb.sjtu.edu.cn/" },
+    "南京大学": { alias: "南大", city: "南京", grad: "https://grawww.nju.edu.cn/", adm: "https://grawww.nju.edu.cn/" },
+    "东南大学": { alias: "东南", city: "南京", grad: "https://yzb.seu.edu.cn/", adm: "https://yzb.seu.edu.cn/" },
+    "浙江大学": { alias: "浙大", city: "杭州", grad: "https://grs.zju.edu.cn/", adm: "https://grs.zju.edu.cn/yjszs/" },
+    "中国科学技术大学": { alias: "中科大/科大", city: "合肥", grad: "https://gradschool.ustc.edu.cn/", adm: "https://yz.ustc.edu.cn/" },
+    "厦门大学": { alias: "厦大", city: "厦门", grad: "https://gs.xmu.edu.cn/", adm: "https://zsb.xmu.edu.cn/" },
+    "山东大学": { alias: "山大", city: "济南", grad: "https://www.yz.sdu.edu.cn/", adm: "https://www.yz.sdu.edu.cn/" },
+    "武汉大学": { alias: "武大", city: "武汉", grad: "https://gs.whu.edu.cn/", adm: "https://gs.whu.edu.cn/" },
+    "华中科技大学": { alias: "华科", city: "武汉", grad: "https://gszs.hust.edu.cn/", adm: "https://gszs.hust.edu.cn/" },
+    "湖南大学": { alias: "湖大", city: "长沙", grad: "https://gra.hnu.edu.cn/", adm: "https://gra.hnu.edu.cn/" },
+    "中南大学": { alias: "中南", city: "长沙", grad: "https://gra.csu.edu.cn/", adm: "https://gra.csu.edu.cn/" },
+    "中山大学": { alias: "中山/中大", city: "广州", grad: "https://graduate.sysu.edu.cn/", adm: "https://graduate.sysu.edu.cn/zsw" },
+    "华南理工大学": { alias: "华南理工/华工", city: "广州", grad: "https://yz.scut.edu.cn/", adm: "https://yz.scut.edu.cn/" },
+    "四川大学": { alias: "川大", city: "成都", grad: "https://gs.scu.edu.cn/", adm: "https://yz.scu.edu.cn/" },
+    "重庆大学": { alias: "重大", city: "重庆", grad: "https://graduate.cqu.edu.cn/", adm: "https://yz.cqu.edu.cn/" },
+    "电子科技大学": { alias: "电子科大/成电", city: "成都", grad: "https://gr.uestc.edu.cn/", adm: "https://yz.uestc.edu.cn/" },
+    "西安交通大学": { alias: "西交/西安交大", city: "西安", grad: "https://gs.xjtu.edu.cn/", adm: "https://yz.xjtu.edu.cn/" },
+    "西北工业大学": { alias: "西工大", city: "西安", grad: "https://yjsy.nwpu.edu.cn/", adm: "https://yjsy.nwpu.edu.cn/" },
+    "兰州大学": { alias: "兰大", city: "兰州", grad: "https://yjsy.lzu.edu.cn/", adm: "https://yjsy.lzu.edu.cn/" },
+    "华东师范大学": { alias: "华东师大", city: "上海", grad: "https://yjsy.ecnu.edu.cn/", adm: "https://yjszs.ecnu.edu.cn/" },
+    "中国海洋大学": { alias: "海大", city: "青岛", grad: "https://grad.ouc.edu.cn/", adm: "https://yz.ouc.edu.cn/" },
+    "西北农林科技大学": { alias: "西农", city: "杨凌", grad: "https://yjsy.nwafu.edu.cn/", adm: "https://yjsy.nwafu.edu.cn/" },
+    "中央民族大学": { alias: "中央民大/民大", city: "北京", grad: "https://grs.muc.edu.cn/", adm: "https://grs.muc.edu.cn/" },
+    "国防科技大学": { alias: "国防科大", city: "长沙", grad: "https://yjszs.nudt.edu.cn/", adm: "https://yjszs.nudt.edu.cn/" },
+    "北京邮电大学": { alias: "北邮", city: "北京", grad: "https://yjsy.bupt.edu.cn/", adm: "https://yzb.bupt.edu.cn/" },
+    "中央财经大学": { alias: "央财", city: "北京", grad: "https://yjsy.cufe.edu.cn/", adm: "https://yjsy.cufe.edu.cn/" },
+    "对外经济贸易大学": { alias: "贸大", city: "北京", grad: "https://yjsy.uibe.edu.cn/", adm: "https://yjsy.uibe.edu.cn/" },
+    "上海财经大学": { alias: "上财", city: "上海", grad: "https://gs.sufe.edu.cn/", adm: "https://gs.sufe.edu.cn/" },
+    "西安电子科技大学": { alias: "西电", city: "西安", grad: "https://yzb.xidian.edu.cn/", adm: "https://yzb.xidian.edu.cn/" },
+    "中国政法大学": { alias: "法大", city: "北京", grad: "https://yjsy.cupl.edu.cn/", adm: "https://yjsy.cupl.edu.cn/" },
+    "华中师范大学": { alias: "华中师大", city: "武汉", grad: "https://gs.ccnu.edu.cn/", adm: "https://gs.ccnu.edu.cn/" }
+  },
+
+  /* 官方权威入口（链接稳定，作为兜底） */
+  yanzhaoPortals: [
+    { name: "研招网 · 院校库（查各校官网入口）", url: "https://yz.chsi.com.cn/sch/" },
+    { name: "研招网 · 硕士专业目录（查考试科目）", url: "https://yz.chsi.com.cn/zsml/" },
+    { name: "研招网 · 首页（国家线公告发布）", url: "https://yz.chsi.com.cn/" }
+  ],
+
+  /* ===== 各校开设学科方向（示意性整理，用于浏览与下钻）=====
+     说明：仅表示该校在这些学科门类下招生，便于按校浏览；
+     具体招生专业与研究方向以院校研究生招生专业目录为准。 */
+  schoolFields: {
+    "北京大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "中国人民大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "管理学", "艺术学"],
+    "清华大学": ["哲学", "经济学", "法学", "文学", "历史学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "北京航空航天大学": ["经济学", "法学", "文学", "理学", "工学", "管理学", "艺术学"],
+    "北京理工大学": ["经济学", "法学", "教育学", "文学", "理学", "工学", "管理学", "艺术学"],
+    "中国农业大学": ["经济学", "法学", "文学", "理学", "工学", "农学", "管理学"],
+    "北京师范大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "工学", "管理学", "艺术学"],
+    "南开大学": ["哲学", "经济学", "法学", "文学", "历史学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "天津大学": ["经济学", "法学", "教育学", "文学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "大连理工大学": ["经济学", "法学", "教育学", "文学", "理学", "工学", "管理学"],
+    "东北大学": ["哲学", "经济学", "法学", "文学", "理学", "工学", "管理学", "艺术学"],
+    "吉林大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "工学", "农学", "医学", "管理学", "艺术学"],
+    "哈尔滨工业大学": ["经济学", "法学", "文学", "理学", "工学", "管理学", "艺术学"],
+    "复旦大学": ["哲学", "经济学", "法学", "文学", "历史学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "同济大学": ["哲学", "经济学", "法学", "文学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "上海交通大学": ["经济学", "法学", "教育学", "文学", "理学", "工学", "农学", "医学", "管理学", "艺术学"],
+    "南京大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "东南大学": ["哲学", "经济学", "法学", "文学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "浙江大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "工学", "农学", "医学", "管理学", "艺术学"],
+    "中国科学技术大学": ["哲学", "经济学", "法学", "文学", "历史学", "理学", "工学", "医学", "管理学"],
+    "厦门大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "山东大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "武汉大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "华中科技大学": ["哲学", "经济学", "法学", "教育学", "文学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "湖南大学": ["哲学", "经济学", "法学", "文学", "理学", "工学", "管理学", "艺术学"],
+    "中南大学": ["哲学", "经济学", "法学", "文学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "中山大学": ["哲学", "经济学", "法学", "文学", "历史学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "华南理工大学": ["经济学", "法学", "教育学", "文学", "理学", "工学", "管理学", "艺术学"],
+    "四川大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "工学", "农学", "医学", "管理学", "艺术学"],
+    "重庆大学": ["哲学", "经济学", "法学", "教育学", "文学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "电子科技大学": ["经济学", "法学", "文学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "西安交通大学": ["哲学", "经济学", "法学", "文学", "理学", "工学", "医学", "管理学", "艺术学"],
+    "西北工业大学": ["经济学", "法学", "文学", "理学", "工学", "管理学", "艺术学"],
+    "兰州大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "工学", "农学", "医学", "管理学", "艺术学"],
+    "华东师范大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "工学", "管理学", "艺术学"],
+    "中国海洋大学": ["经济学", "法学", "文学", "理学", "工学", "农学", "医学", "管理学"],
+    "西北农林科技大学": ["经济学", "法学", "理学", "工学", "农学", "管理学"],
+    "中央民族大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "管理学", "艺术学"],
+    "国防科技大学": ["经济学", "法学", "文学", "理学", "工学", "军事学", "管理学"],
+    "北京邮电大学": ["经济学", "法学", "文学", "理学", "工学", "管理学"],
+    "中央财经大学": ["经济学", "法学", "理学", "管理学"],
+    "对外经济贸易大学": ["经济学", "法学", "文学", "管理学"],
+    "上海财经大学": ["经济学", "法学", "理学", "管理学"],
+    "西安电子科技大学": ["经济学", "法学", "文学", "理学", "工学", "管理学"],
+    "中国政法大学": ["哲学", "经济学", "法学", "文学", "管理学"],
+    "华中师范大学": ["哲学", "经济学", "法学", "教育学", "文学", "历史学", "理学", "工学", "管理学", "艺术学"]
+  },
+
+  /* ===== 一级学科（按学科门类，标准目录 · 学术学位）=====
+     用于把「学科门类」细化到「一级学科」；具体招生学科以院校目录为准 */
+  firstLevelByField: {
+    "哲学": ["哲学"],
+    "经济学": ["理论经济学", "应用经济学"],
+    "法学": ["法学", "政治学", "社会学", "民族学", "马克思主义理论", "公安学"],
+    "教育学": ["教育学", "心理学", "体育学"],
+    "文学": ["中国语言文学", "外国语言文学", "新闻传播学"],
+    "历史学": ["考古学", "中国史", "世界史"],
+    "理学": ["数学", "物理学", "化学", "天文学", "地理学", "大气科学", "海洋科学", "地球物理学", "地质学", "生物学", "系统科学", "科学技术史", "生态学", "统计学"],
+    "工学": ["力学", "机械工程", "光学工程", "仪器科学与技术", "材料科学与工程", "冶金工程", "动力工程及工程热物理", "电气工程", "电子科学与技术", "信息与通信工程", "控制科学与工程", "计算机科学与技术", "建筑学", "土木工程", "水利工程", "测绘科学与技术", "化学工程与技术", "地质资源与地质工程", "矿业工程", "石油与天然气工程", "纺织科学与工程", "轻工技术与工程", "交通运输工程", "船舶与海洋工程", "航空宇航科学与技术", "兵器科学与技术", "核科学与技术", "农业工程", "林业工程", "环境科学与工程", "生物医学工程", "食品科学与工程", "城乡规划学", "风景园林学", "软件工程", "生物工程", "安全科学与工程", "公安技术", "网络空间安全"],
+    "农学": ["作物学", "园艺学", "农业资源与环境", "植物保护", "畜牧学", "兽医学", "林学", "水产"],
+    "医学": ["基础医学", "临床医学", "口腔医学", "公共卫生与预防医学", "中医学", "中西医结合", "药学", "中药学", "特种医学", "医学技术", "护理学"],
+    "军事学": ["军事"],
+    "管理学": ["管理科学与工程", "工商管理", "农林经济管理", "公共管理", "图书情报与档案管理"],
+    "艺术学": ["艺术学理论", "音乐与舞蹈学", "戏剧与影视学", "美术学", "设计学"],
+    "体育学": ["体育学"]
+  },
+  firstLevelNote:
+    "一级学科按教育部学科目录（学术学位）整理，用于细化浏览；具体招生学科、研究方向与考试科目请以院校招生专业目录为准。",
+
+  /* 院校溢价（相对国家线的常见上浮区间，单位：分） */
+  premium: {
+    selfLine: [55, 130],   // 34所自划线（含清北热门专业）
+    c985: [30, 90],
+    c211: [12, 50],
+    normal: [0, 25],
+    unknown: [0, 45]
+  },
+
+  tierLabel: {
+    selfLine: "34所自划线院校",
+    c985: "985 / 双一流A类",
+    c211: "211 / 双一流",
+    normal: "普通院校（多为国家线）",
+    unknown: "未识别（按通用模型估算）"
+  },
+
+  /* 权威度权重（供可信度引擎引用） */
+  sourceAuthority: {
+    官方研究生院: 1.0,
+    研招网: 0.97,
+    省级教育考试院: 0.9,
+    教育在线_权威媒体: 0.8,
+    考研机构统计: 0.6,
+    论坛_经验帖: 0.4,
+    自媒体_汇总: 0.45,
+    内置参考库: 0.7
+  }
+};
+
+</script>
+  <script>
+/* ============================================================
+   app.js — 检索 / 置信度评分 / 渲染
+   搜索逻辑：① 先查本地资料库（用户收录经验 + 内置参考）
+             ② 未命中 → 提供实时检索（大模型 API / 一键联网检索）
+             ③ 结果附上该校研究生院官网与官方检索链接
+   ============================================================ */
+(function () {
+  "use strict";
+  const D = window.KY;
+  const $ = (id) => document.getElementById(id);
+  const YEARS = Object.keys(D.nationalAcademic).map(Number).sort((a, b) => a - b);
+  const YEAR_MIN = YEARS[0], YEAR_MAX = YEARS[YEARS.length - 1];
+
+  /* ---------------- 工具 ---------------- */
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+  const num = (n) => Math.round(n);
+  const pctText = (p) => (p >= 10 ? p.toFixed(0) : p.toFixed(1)) + "%";
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  const bing = (qs) => "https://www.bing.com/search?q=" + encodeURIComponent(qs);
+  const baidu = (qs) => "https://www.baidu.com/s?wd=" + encodeURIComponent(qs);
+
+  /* ============================================================
+     一、本地资料库（经验入库 / 优先调用）
+     ============================================================ */
+  const DB_KEY = "ky_db_v1";
+  const DB_AUTH = { "研究生院官网": 1.0, "研招网": 0.97, "省级教育考试院": 0.9, "教育机构统计": 0.6, "个人经验": 0.4 };
+
+  function dbLoad() {
+    try { const l = JSON.parse(localStorage.getItem(DB_KEY) || "[]"); return Array.isArray(l) ? l : []; }
+    catch (e) { return []; }
+  }
+  function dbSave(list) { try { localStorage.setItem(DB_KEY, JSON.stringify(list)); } catch (e) { toast("本地存储写入失败"); } }
+  function dbAdd(rec) {
+    const list = dbLoad();
+    rec.id = "r" + Date.now() + Math.floor(Math.random() * 1000);
+    rec.addedAt = new Date().toISOString();
+    rec.auth = DB_AUTH[rec.source] != null ? DB_AUTH[rec.source] : 0.6;
+    list.unshift(rec);
+    dbSave(list);
+    return rec;
+  }
+  function dbRemove(id) { dbSave(dbLoad().filter((r) => r.id !== id)); }
+
+  /* 本地命中：学校与专业口径都必须一致，避免跨校串数据 */
+  function localHits(q) {
+    const list = dbLoad();
+    if (!list.length) return [];
+    const raw = q.raw || "";
+    const lowerRaw = raw.toLowerCase();
+    const si = schoolInfo(q);
+    const qSchool = si ? si.name : "";
+    const disc = q.discipline ? q.discipline.name : "";
+    const tplKeys = q.tpl ? q.tpl.keys.map((k) => k.toLowerCase()) : [];
+    const scored = [];
+    list.forEach((r) => {
+      /* (1) 学校必须一致：记录填了学校时，要求查询中出现该校，或与识别出的院校相同 */
+      if (r.school) {
+        const inRaw = raw.indexOf(r.school) > -1;
+        const sameAsQuery = qSchool && r.school === qSchool;
+        if (!inRaw && !sameAsQuery) return;
+      }
+      /* (2) 专业 / 学科至少命中一项，避免同校不同专业误用 */
+      let subject = 0;
+      if (r.major && r.major.length >= 2 && raw.indexOf(r.major) > -1) subject += 30;
+      if (tplKeys.length && tplKeys.some((k) => lowerRaw.indexOf(k) > -1)) subject += 25;
+      if (r.discipline && disc && r.discipline === disc) subject += 18;
+      if (subject === 0) return;
+      /* (3) 年份：命中同年加分，不同年降权（仍可作参考） */
+      let s = subject;
+      if (r.year && Number(r.year) === q.year) s += 30;
+      else if (r.year) s -= 12;
+      scored.push({ r: r, s: s });
+    });
+    scored.sort((a, b) => (b.s - a.s) || ((b.r.auth || 0) - (a.r.auth || 0)));
+    return scored.map((x) => x.r);
+  }
+
+  /* ============================================================
+     二、查询解析
+     ============================================================ */
+  function findDiscipline(text) {
+    const t = (text || "").toLowerCase();
+    let best = null;
+    D.disciplines.forEach((d) => {
+      d.aliases.forEach((a) => {
+        if (t.indexOf(a.toLowerCase()) > -1 && (!best || a.length > best.alias.length)) best = { discipline: d, alias: a };
+      });
+    });
+    return best ? best.discipline : null;
+  }
+  function findMajorTemplate(text) {
+    const t = (text || "").toLowerCase();
+    let best = null;
+    D.majorSubjects.forEach((m) => {
+      m.keys.forEach((k) => {
+        if (t.indexOf(k.toLowerCase()) > -1 && (!best || k.length > best.k.length)) best = { tpl: m, k: k };
+      });
+    });
+    return best ? best.tpl : null;
+  }
+  function detectTier(text) {
+    const t = text || "";
+    const hit = (arr) => arr.some((s) => t.indexOf(s) > -1);
+    if (hit(D.selfLineSchools)) return "selfLine";
+    if (hit(D.tier985Extra)) return "c985";
+    if (hit(D.tier211)) return "c211";
+    if (/985|双一流|清华|北大/.test(t)) return "c985";
+    if (/211/.test(t)) return "c211";
+    if (/大学|学院/.test(t)) return "normal";
+    return "unknown";
+  }
+  /* 识别查询中的院校（全名优先，其次常见简称） */
+  function schoolInfo(q) {
+    const raw = (q && q.raw) || "";
+    const names = Object.keys(D.schools);
+    let found = null;
+    names.forEach((n) => { if (raw.indexOf(n) > -1 && (!found || n.length > found.length)) found = n; });
+    if (found) return Object.assign({ name: found }, D.schools[found]);
+    for (let i = 0; i < names.length; i++) {
+      const al = (D.schools[names[i]].alias || "").split("/").filter(Boolean);
+      if (al.some((a) => a.length >= 2 && raw.indexOf(a) > -1)) return Object.assign({ name: names[i] }, D.schools[names[i]]);
+    }
+    return null;
+  }
+  function parseQuery(text, year, type, zone) {
+    return {
+      raw: text.trim(),
+      discipline: findDiscipline(text) || firstLevelDisc(text),
+      tpl: findMajorTemplate(text),
+      tier: detectTier(text),
+      year: Number(year),
+      type: type,
+      zone: zone
+    };
+  }
+
+  /* ============================================================
+     三、内置数据取值
+     ============================================================ */
+  function nearestYear(year) {
+    if (YEARS.indexOf(year) > -1) return year;
+    return year < YEAR_MIN ? YEAR_MIN : YEAR_MAX;
+  }
+  function estimateSingle(total) {
+    const s1 = Math.max(30, Math.round(total * 0.145));
+    return { s1: s1, s2: Math.round(s1 * 1.5) };
+  }
+  function nationalLine(disciplineName, year) {
+    if (!disciplineName) return null;
+    const y = nearestYear(year);
+    const row = D.nationalAcademic[y];
+    let total = row[disciplineName];
+    if (total == null) total = row["工学"] || 273;
+    const est = estimateSingle(total);
+    return { total: total, s1: est.s1, s2: est.s2, year: y, exact: YEARS.indexOf(year) > -1 };
+  }
+  function series(disciplineName) {
+    if (!disciplineName) return [];
+    return YEARS.map((y) => ({ year: y, total: D.nationalAcademic[y][disciplineName] })).filter((x) => x.total != null);
+  }
+  function jointLine(q) {
+    const probe = ((q.tpl && q.tpl.title) || "") + " " + (q.raw || "");
+    const isMBA = /MBA|工商管理|公共管理|工程管理|旅游管理|图书情报|mba/i.test(probe) || !/会计|审计/.test(probe);
+    const grp = isMBA ? D.jointLine.MBA : D.jointLine.MPAcc;
+    const y = nearestYear(q.year);
+    const row = grp[y] || grp[2024];
+    return {
+      total: row[0], s1: row[1], s2: row[2], year: y, exact: YEARS.indexOf(q.year) > -1,
+      group: isMBA ? "管理类联考（MBA/MPA/MEM 等）" : "管理类联考（会计/审计）"
+    };
+  }
+
+  /* ============================================================
+     四、置信度引擎
+     ============================================================ */
+  const FW = { auth: 0.35, rec: 0.2, agree: 0.25, cons: 0.2 };
+  const FACTOR_LABEL = { auth: "来源权威度", rec: "年份接近度", agree: "样本一致性", cons: "与国家线一致性" };
+  const scoreOf = (f) => FW.auth * f.auth + FW.rec * f.rec + FW.agree * f.agree + FW.cons * f.cons;
+
+  function softmax(scores, temp) {
+    const mx = Math.max.apply(null, scores);
+    const ex = scores.map((s) => Math.exp((s - mx) / temp));
+    const sum = ex.reduce((a, b) => a + b, 0);
+    return ex.map((v) => (v / sum) * 100);
+  }
+
+  function buildConclusions(q) {
+    const nl = nationalLine(q.discipline && q.discipline.name, q.year);
+    if (!nl) return null;
+
+    const zone = q.zone === "B" ? D.bZoneRule : { totalDrop: 0, s1Drop: 0, s2Drop: 0 };
+    const jl = q.tpl && q.tpl.total === 300 ? jointLine(q) : null;
+    let base, band, refLine, refLabel;
+    if (jl) {
+      base = Math.round(jl.total - (q.zone === "B" ? 10 : 0));
+      band = q.tier === "selfLine" ? [0, 28] : q.tier === "c985" ? [0, 16] : q.tier === "c211" ? [0, 10] : [0, 6];
+      refLine = base;
+      refLabel = jl.group + "国家线（" + jl.year + "）· 300分制";
+    } else {
+      base = nl.total - zone.totalDrop;
+      band = D.premium[q.tier] || D.premium.unknown;
+      refLine = base;
+      refLabel = (q.discipline ? q.discipline.name : "参考学科") + "国家线（" + nl.year + "）· " + (q.zone === "B" ? "B区" : "A区");
+    }
+    const lo = Math.round(base + band[0]);
+    const hi = Math.round(base + band[1]);
+    const mid = Math.round((lo + hi) / 2);
+    const vol = q.tier === "selfLine" ? 12 : q.tier === "c985" ? 6 : q.tier === "c211" ? 3 : 0;
+
+    const raw = [
+      { value: mid, range: [mid - 5, mid + 8], rc: "var(--ok)", factors: { auth: 88, rec: 90, agree: 76 - vol, cons: 92 } },
+      { value: hi, range: [hi - 4, hi + 12], rc: "var(--accent)", factors: { auth: 74, rec: 84, agree: 40 + vol, cons: 66 } },
+      { value: lo, range: [lo - 8, lo + 3], rc: "var(--text-dim2)", factors: { auth: 70, rec: 82, agree: 35 + vol, cons: 64 } }
+    ];
+    raw.forEach((r) => (r.score = scoreOf(r.factors)));
+    const probs = softmax(raw.map((r) => r.score), 18);
+    raw.forEach((r, i) => (r.prob = probs[i]));
+
+    const titles = ["最可能结论 · 主流口径", "第二可能 · 偏高考量", "第三可能 · 偏保守考量"];
+    const desc = [
+      "以该学科国家线为基准，结合院校层次修正后的中位估计，通常最贴近院校研究生院公布口径。",
+      "部分机构统计与经验帖给出的偏高数值，多见于热门院系（含学院自划线高于校线的情况）。",
+      "调剂/冷门方向或低报年份出现的偏低数值，接近国家线水平。"
+    ];
+
+    return {
+      national: nl, zone: zone, band: band, base: base,
+      baseline: refLine, baselineLabel: refLabel, localUsed: null,
+      candidates: raw.map((r, i) => ({
+        rank: i + 1, title: titles[i], value: r.value, range: r.range,
+        prob: r.prob, rc: r.rc, desc: desc[i], factors: r.factors, score: r.score, local: null
+      }))
+    };
+  }
+
+  /* 本地资料库命中 → 覆盖第 1 结论并重算概率 */
+  function applyLocal(concl, hits, q) {
+    if (!hits.length) return concl;
+    const top = hits[0];
+    const a = concl.candidates[0];
+    a.value = Number(top.total);
+    a.range = [Number(top.total) - 2, Number(top.total) + 2];
+    a.title = "最可能结论 · 本机已记录";
+    a.desc = "直接调用本机已记录的「" + (top.source || "经验数据") + "」（权威度 " +
+      Math.round((top.auth || 0.6) * 100) + "）。已核实的本地数据优先于模型估算。";
+    a.factors = {
+      auth: Math.round((top.auth || 0.6) * 100),
+      rec: top.year && Number(top.year) === q.year ? 96 : 78,
+      agree: 90,
+      cons: 94
+    };
+    a.local = top;
+    concl.candidates.forEach((c) => (c.score = scoreOf(c.factors)));
+    const probs = softmax(concl.candidates.map((c) => c.score), 18);
+    concl.candidates.forEach((c, i) => (c.prob = probs[i]));
+    concl.localUsed = top;
+    return concl;
+  }
+
+  /* ============================================================
+     五、官方链接
+     ============================================================ */
+  function officialLinks(q) {
+    const si = schoolInfo(q);
+    const year = q.year;
+    const rows = [];
+    if (si) {
+      rows.push({ name: si.name + " · 研究生院官网", meta: si.grad + "（" + si.city + "）", url: si.grad, tag: "官网" });
+      rows.push({ name: si.name + " · 研究生招生网", meta: si.adm, url: si.adm, tag: "官网" });
+      rows.push({
+        name: "检索：" + si.name + " " + year + " 年硕士研究生复试分数线",
+        meta: "分数线公告通常在官网「招生信息 / 复试录取」栏目，按年份查找",
+        url: bing(si.name + " " + year + " 硕士研究生 复试分数线 官网"), tag: "检索"
+      });
+    } else if (q.raw) {
+      rows.push({
+        name: "检索：" + q.raw + " " + year + " 年复试分数线",
+        meta: "未识别到具体院校，可用关键词直接检索",
+        url: bing(q.raw + " " + year + " 考研 复试分数线"), tag: "检索"
+      });
+    }
+    D.yanzhaoPortals.forEach((p) => rows.push({ name: p.name, meta: p.url, url: p.url, tag: "官方" }));
+    return { school: si, rows: rows };
+  }
+
+  function renderOfficial(q) {
+    const info = officialLinks(q);
+    return '<div class="panel"><h2 class="panel-title">🏛️ 官方渠道 · 研究生院官网</h2>' +
+      '<p class="panel-sub">' +
+      (info.school
+        ? "已识别院校：<b>" + esc(info.school.name) + "</b>。以下为该校研究生院 / 招生网入口，以及该年份分数线公告的检索入口。"
+        : "未识别到具体院校。以下为官方权威入口，可先用研招网院校库定位目标学校官网。") +
+      '</p><div class="links">' +
+      info.rows.map((r) =>
+        '<div class="link-row"><div><div class="lk-name">' + esc(r.name) + '</div><div class="lk-meta">' + esc(r.meta) + '</div></div>' +
+        '<a class="btn btn-sm btn-out" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.tag) + ' ↗</a></div>'
+      ).join("") +
+      '</div><details><summary>关于官网链接</summary><p>院校官网地址为公开整理，可能因学校改版而变更；若无法打开，请使用「研招网 · 院校库」或上方检索链接。各年复试分数线公告一般发布在研究生院官网的「招生信息 / 硕士招生 / 复试录取」栏目。</p></details></div>';
+  }
+
+  /* ============================================================
+     六、渲染
+     ============================================================ */
+  function renderQuerySummary(q, nl, src) {
+    const chips = [];
+    chips.push('<span class="badge badge-blue">关键词：' + esc(q.raw || "未指定") + "</span>");
+    chips.push('<span class="badge">学科门类：' + esc(q.discipline ? q.discipline.name + "（" + q.discipline.code + "）" : "未识别，按工学参考") + "</span>");
+    chips.push('<span class="badge">学位类型：' + (q.type === "professional" ? "专业学位" : "学术学位") + "</span>");
+    chips.push('<span class="badge">地区：' + (q.zone === "B" ? "B区" : "A区") + "</span>");
+    chips.push('<span class="badge">年份：' + q.year + (nl && !nl.exact ? "（参考最近可得年份 " + nl.year + "）" : "") + "</span>");
+    chips.push('<span class="badge badge-amber">院校层次：' + esc(D.tierLabel[q.tier]) + "</span>");
+    const srcBadge = src === "local"
+      ? '<span class="src-badge local">✅ 命中本机已记录数据</span>'
+      : '<span class="src-badge builtin">📦 内置参考库估算（该校该专业暂无已收录数据）</span>';
+    return '<div class="q-summary">' + chips.join("") + "</div><div style=\"margin-top:10px\">" + srcBadge + "</div>";
+  }
+
+  function renderConclusions(concl) {
+    let html = '<div class="panel">' +
+      '<h2 class="panel-title">🎯 结论候选（按可信度排序）</h2>' +
+      '<p class="panel-sub">在多种网络说法中筛选出的概率排序；百分比为启发式可信度评分，非官方概率。</p>' +
+      '<div class="conclusions">';
+    concl.candidates.forEach((c) => {
+      const p = Math.max(2, Math.min(99, c.prob));
+      html += '<article class="conc rank-' + c.rank + '">' +
+        '<div class="ring" style="--p:' + p + ';--rc:' + c.rc + '">' +
+          '<div class="ring-inner"><div class="ring-num">' + pctText(p).replace("%", "") + '<small>%</small></div>' +
+          '<div class="ring-cap">真实可能性</div></div></div>' +
+        '<div class="conc-body">' +
+          '<span class="badge ' + (c.rank === 1 ? "badge-green" : "badge-blue") + '">第 ' + c.rank + ' 可能</span>' +
+          "<h3>" + esc(c.title) + "</h3>" +
+          '<div class="conc-value">总分 ' + c.value + ' <span class="unit">分左右（初试，估）</span></div>' +
+          '<p>区间参考：' + c.range[0] + " ~ " + c.range[1] + " 分。" + esc(c.desc) + "</p>" +
+          (c.local && c.local.url ? '<p class="ev-meta">来源网址：<a href="' + esc(c.local.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.local.url) + "</a></p>" : "") +
+          '<div class="factor-bars">' +
+            Object.keys(FACTOR_LABEL).map((k) =>
+              '<div class="factor"><span>' + FACTOR_LABEL[k] + '</span><div class="bar"><i style="width:' + c.factors[k] + '%"></i></div><span>' + c.factors[k] + "</span></div>"
+            ).join("") +
+          "</div></div></article>";
+    });
+    html += "</div></div>";
+    return html;
+  }
+
+  function renderSubjects(q) {
+    let rows = [], total = 500;
+    if (q.tpl) {
+      total = q.tpl.total;
+      rows = q.tpl.subs.map((s) => ({ code: s.code, name: s.name, full: s.full, kind: "—" }));
+    } else {
+      const name = q.discipline ? q.discipline.name : "工学";
+      rows = (D.subjects[name] || D.subjects["工学"]).slice();
+    }
+    const nl = q.tpl && q.tpl.total === 300 ? jointLine(q) : nationalLine(q.discipline && q.discipline.name, q.year);
+    const html = '<div class="panel">' +
+      '<h2 class="panel-title">📚 考试科目与各科分数要求</h2>' +
+      '<p class="panel-sub">初试满分合计 ' + total + " 分。单科线为估算值（满分100 与 满分&gt;100 分别划线），实际以招生简章为准。</p>" +
+      '<div class="table-wrap"><table><thead><tr><th>科目代码</th><th>科目名称</th><th>满分</th><th>类型</th><th>单科线(估)</th></tr></thead><tbody>' +
+      rows.map((r) => {
+        const line = r.full >= 100 && r.full !== 100 ? "≈" + (nl ? nl.s2 : "—")
+          : r.full === 100 ? "≈" + (nl ? nl.s1 : "—") : "—";
+        return '<tr><td class="mono">' + esc(r.code) + "</td><td>" + esc(r.name) + '</td><td class="num">' + r.full + "</td><td>" + esc(r.kind || "—") + '</td><td class="num">' + line + "</td></tr>";
+      }).join("") +
+      "</tbody></table></div>" +
+      '<details><summary>国家线单科要求说明</summary><p>考研单科线分两类：满分 100 分的科目（政治、外语）和满分大于 100 分的科目（数学、专业课）。任一单科未过线，总分再高也不能录取，这是最常见的“踩坑”点。</p></details>' +
+      "</div>";
+    return html;
+  }
+
+  function renderHistory(q) {
+    const s = series(q.discipline && q.discipline.name);
+    if (!s.length) return "";
+    const rows = s.slice().reverse().map((item, i, arr) => {
+      const prev = arr[i + 1];
+      let diff = "—", cls = "trend-flat";
+      if (prev) {
+        const d = item.total - prev.total;
+        diff = (d > 0 ? "+" : "") + d;
+        cls = d > 0 ? "trend-up" : d < 0 ? "trend-down" : "trend-flat";
+      }
+      const est = estimateSingle(item.total);
+      const hl = item.year === nearestYear(q.year) ? ' style="background:#eef4ff"' : "";
+      return '<tr' + hl + '><td class="num">' + item.year + '</td><td class="num"><b>' + item.total + '</b></td><td class="num">' + est.s1 + '</td><td class="num">' + est.s2 + '</td><td class="' + cls + '">' + diff + "</td></tr>";
+    }).join("");
+    return '<div class="panel">' +
+      '<h2 class="panel-title">📈 历年国家线（' + esc(q.discipline ? q.discipline.name : "工学") + " · A区 · 学硕总分）</h2>" +
+      '<p class="panel-sub">共覆盖 ' + s.length + " 个年份（" + YEAR_MIN + "–" + YEAR_MAX + "）：其中 2003–2018 为历史整理参考值，2019 年后为重点校核年份。高亮行为查询年份对应参考年，表格可上下滚动。</p>" +
+      '<div class="table-wrap"><div class="table-scroll"><table><thead><tr><th>年份</th><th>总分线</th><th>单科(满分100)估</th><th>单科(满分&gt;100)估</th><th>同比</th></tr></thead><tbody>' + rows + "</tbody></table></div></div></div>";
+  }
+
+  function renderChart(q) {
+    const s = series(q.discipline && q.discipline.name);
+    if (!s.length) return "";
+    const max = Math.max.apply(null, s.map((x) => x.total)) + 15;
+    const min = Math.min.apply(null, s.map((x) => x.total)) - 15;
+    const span = max - min || 1;
+    const target = nearestYear(q.year);
+    const bars = s.map((item) => {
+      const h = Math.round(((item.total - min) / span) * 100);
+      const best = item.year === target ? " best" : "";
+      return '<div class="col"><div class="bar-val">' + item.total + '</div><div class="stack"><div class="bar-fill' + best + '" style="height:' + Math.max(8, h) + '%"></div></div><div class="bar-lbl">' + item.year + "</div></div>";
+    }).join("");
+    return '<div class="panel"><h2 class="panel-title">📊 分数趋势可视化</h2>' +
+      '<p class="panel-sub">绿色柱为查询年份参考值；横向滑动可查看 ' + s.length + ' 年完整走势。</p>' +
+      '<div class="chart-wrap"><div class="chart">' + bars + "</div></div></div>";
+  }
+
+  function renderAnalysis(q, concl) {
+    const nl = concl.national;
+    const best = concl.candidates[0];
+    const baseline = concl.baseline != null ? concl.baseline : nl.total;
+    const single = q.tpl && q.tpl.total === 300 ? jointLine(q) : nl;
+    const gap = best.value - baseline;
+    const target = Math.round(best.value * 1.05);
+    const s = series(q.discipline && q.discipline.name);
+    const last = s[s.length - 1], prev = s[s.length - 2];
+    const chg = prev ? last.total - prev.total : 0;
+    const trendTxt = chg > 5 ? "近一年明显上涨" : chg > 0 ? "近一年小幅上涨" : chg < -5 ? "近一年明显回落" : chg < 0 ? "近一年小幅回落" : "近一年基本持平";
+
+    const stats = [
+      { k: concl.baselineLabel || ("该学科国家线（" + nl.year + "）"), v: baseline, u: "分", s: q.zone === "B" ? "B区 · 国家线基准" : "A区 · 国家线基准" },
+      { k: "院校预估线（中位）", v: best.value, u: "分", s: concl.localUsed ? "本机已记录数据" : "第1可能结论" },
+      { k: "高出国家线", v: "+" + gap, u: "分", s: "院校溢价幅度" },
+      { k: "建议安全目标分", v: target, u: "分", s: "在预估线基础上 +5% 余量" }
+    ];
+    const risks = [];
+    risks.push("单科线风险：满分100分科目须达到 ≈" + single.s1 + " 分，满分大于100分科目须达到 ≈" + single.s2 + " 分，任一不过线即无法进入复试。");
+    if (q.tier === "selfLine") risks.push("报考 34 所自划线院校：校线仅为基本门槛，学院复试线通常再高一档（计算机、金融等热门专业尤为明显）。");
+    if (trendTxt.indexOf("上涨") > -1) risks.push("该学科处于上行周期，建议按上浮后的分数备目标，避免压线。");
+    if (!concl.localUsed) risks.push("当前结论由模型估算得出，未收录该校官方数据。建议用下方「实时检索」链接核实官方分数线。");
+    risks.push("数据来源差异大：院校官网口径与培训机构统计常相差 10–30 分，务必以报考院校研究生院官网公布文件为准。");
+
+    return '<div class="panel"><h2 class="panel-title">🧮 分数分析</h2>' +
+      '<p class="panel-sub">基于国家线基准 + 院校层次修正的定量分析。</p>' +
+      '<div class="analysis-grid">' +
+      stats.map((x) => '<div class="stat"><div class="k">' + esc(x.k) + '</div><div class="v">' + x.v + " <small>" + x.u + '</small></div><div class="k">' + esc(x.s) + "</div></div>").join("") +
+      "</div><ul class=\"notes\"><li>趋势判断：该学科国家线" + trendTxt + "（最近两年 " + prev.total + " → " + last.total + " 分）。</li>" +
+      risks.map((r) => "<li>" + esc(r) + "</li>").join("") + "</ul></div>";
+  }
+
+  /* 实时检索面板（本地未命中时重点展示） */
+  function renderLive(q, hits) {
+    const info = officialLinks(q);
+    const si = info.school;
+    const hasLocal = hits.length > 0;
+    const kw = si ? si.name + " " + q.year + " 硕士研究生 复试分数线"
+                  : (q.raw || "") + " " + q.year + " 考研 复试分数线";
+    const links = [
+      { name: "🔎 Bing 检索", url: bing(kw), kind: "a" },
+      { name: "🔎 百度检索", url: baidu(kw), kind: "a" },
+      { name: "📖 研招网专业目录", url: "https://yz.chsi.com.cn/zsml/", kind: "a" }
+    ];
+    if (si) links.push({ name: "🏛️ " + si.name + " 研究生院官网", url: si.grad, kind: "a" });
+
+    return '<div class="panel"><h2 class="panel-title">⚡ 实时检索</h2>' +
+      '<p class="panel-sub">' +
+      (hasLocal
+        ? "本机已记录该校数据（见上方结论）。如需补充其他年份或学院线，可用以下方式实时检索。"
+        : "本机暂未记录该校该专业的官方数据，当前结论为模型估算。请用以下方式实时获取真实分数线。") +
+      "</p>" +
+      '<div class="live-links">' +
+      links.map((l) => l.kind === "btn"
+        ? '<button class="btn ' + (l.act === "ai" ? "btn-primary" : "") + '" data-' + l.act + '>' + l.name + "</button>"
+        : '<a class="btn btn-out" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.name) + " ↗</a>"
+      ).join("") +
+      "</div>" +
+      "</div>";
+  }
+
+  function renderEvidence(q, concl, hits) {
+    const items = [];
+    if (hits.length) {
+      hits.slice(0, 4).forEach((h) => items.push({
+        name: "本机已记录 · " + (h.school || "—") + " " + (h.major || "") + "（" + (h.year || "—") + "）",
+        meta: "总分 " + h.total + " · 来源：" + (h.source || "—") + (h.url ? " · " + h.url : ""),
+        auth: h.auth != null ? h.auth : 0.6
+      }));
+    }
+    items.push({ name: "中国研究生招生信息网（研招网）", meta: "国家线官方发布渠道 · 每年 3 月左右公布", auth: 0.97 });
+    items.push({ name: "报考院校研究生院官网 / 招生简章", meta: "复试分数线与录取办法 · 权威度最高", auth: 1.0 });
+    items.push({ name: "省级教育考试院公告", meta: "考点与成绩说明 · 参考价值高", auth: 0.9 });
+    items.push({ name: "教育类权威媒体统计（如中国教育在线）", meta: "历年分数线汇总 · 常有 1–2 周延迟", auth: 0.8 });
+    items.push({ name: "考研论坛 / 经验帖 / 自媒体汇总", meta: "样本小、易失真，仅作交叉验证", auth: 0.45 });
+    items.push({ name: "内置参考知识库（本页）", meta: "公开资料整理 · 覆盖 " + YEAR_MIN + "–" + YEAR_MAX + " 年", auth: 0.7 });
+
+    const authCls = (a) => (a >= 0.85 ? "high" : a >= 0.6 ? "mid" : "low");
+    const authTxt = (a) => (a >= 0.85 ? "权威度高" : a >= 0.6 ? "权威度中" : "权威度低");
+    return '<div class="panel"><h2 class="panel-title">🔎 检索到的证据与来源</h2>' +
+      '<p class="panel-sub">可信度评分即依据来源权威度、年份接近度、样本一致性、与国家线一致性综合得出。</p>' +
+      '<div class="evidence">' +
+      items.map((it) => '<div class="ev"><div><div class="ev-name">' + esc(it.name) + '</div><div class="ev-meta">' + esc(it.meta) + "</div></div>" +
+        '<span class="auth ' + authCls(it.auth) + '">' + authTxt(it.auth) + " · " + (it.auth * 100).toFixed(0) + "</span></div>").join("") +
+      "</div></div>";
+  }
+
+  function renderMethod() {
+    return '<div class="panel"><h2 class="panel-title">📐 评分方法与数据声明</h2>' +
+      '<details open><summary>可信度百分比怎么算的？</summary><p>' + esc(D.meta.method) + "</p>" +
+      "<p>权重：来源权威度 35%、年份接近度 20%、样本一致性 25%、与国家线一致性 20%。评分经 softmax 归一化为百分比并加总为 100%，仅用于在多种网络说法中排序，<b>不代表官方录取概率</b>。本机已记录的数据会直接作为第 1 结论并重算概率。</p></details>" +
+      "<details><summary>搜索逻辑（本机记录优先 · 自动联网核对）</summary><p>① 先查<b>本机已记录数据</b>：页面会把核实到的官方分数线自动在后台留存，再次搜索同校同专业时优先调用（纯后台运行，界面无入口）；<br>② 本机未记录 → 回退到<b>内置参考库</b>给出估算区间；<br>③ 每次搜索会自动联网核对公开信息并回填结果（需先在「⚙️ 设置」中配置接口，密钥仅存本机）；<br>④ 结果页同时提供<b>官方链接</b>（该校研究生院官网、研招网）与一键检索入口。</p></details>" +
+      "<details><summary>数据可靠性声明</summary><p>" + esc(D.meta.disclaimer) + "</p>" +
+      "<p>内置知识库中，国家线为历年公开数据整理的参考值，单科线为按总分比例估算；院校复试线因各校口径差异较大，本页以“院校层次溢价模型”给出估算区间，不提供未经核实的精确校线数字。院校官网链接为公开整理，可能变更，请以研招网院校库为准。</p></details>" +
+      "<details><summary>如何获得更精确的结果？</summary><p>推荐流程：直接搜索该校专业（页面会自动联网核对）→ 页面会把核实到的官方分数线在后台自动留存 → 以后搜索同校同专业时自动优先调用该条真实数据，全程无需手动操作。</p></details></div>";
+  }
+
+  /* ============================================================
+     六点五、浏览模式（校名 → 专业 / 专业 → 院校 / 未匹配 → 相近推荐）
+     ============================================================ */
+  /* 一级学科 → 所属学科门类（把「一级学科」查询映射到门类国家线） */
+  function firstLevelDisc(text) {
+    const t = (text || "").toLowerCase();
+    const map = D.firstLevelByField || {};
+    let best = null;
+    Object.keys(map).forEach((field) => {
+      map[field].forEach((fl) => {
+        if (t.indexOf(fl.toLowerCase()) > -1 && (!best || fl.length > best.fl.length)) best = { fl: fl, field: field };
+      });
+    });
+    return best ? disciplineByName(best.field) : null;
+  }
+  function firstLevelOf(field) { return (D.firstLevelByField && D.firstLevelByField[field]) || []; }
+  let browseSort = "tier";   // tier（按层次）| score（按预估分）| city（按地区）
+  function disciplineByName(name) {
+    for (let i = 0; i < D.disciplines.length; i++) if (D.disciplines[i].name === name) return D.disciplines[i];
+    return null;
+  }
+  function schoolFieldsOf(name) { return (D.schoolFields && D.schoolFields[name]) || []; }
+  function tierOfName(name) {
+    if (D.selfLineSchools.indexOf(name) > -1) return "selfLine";
+    if (D.tier985Extra.indexOf(name) > -1) return "c985";
+    if (D.tier211.indexOf(name) > -1) return "c211";
+    return "normal";
+  }
+  const TIER_ORDER = ["selfLine", "c985", "c211", "normal"];
+  function schoolsOffering(discName) {
+    const out = [];
+    Object.keys(D.schools).forEach((n) => {
+      if ((D.schoolFields[n] || []).indexOf(discName) > -1) {
+        out.push({ name: n, city: D.schools[n].city || "", grad: D.schools[n].grad, tier: tierOfName(n) });
+      }
+    });
+    out.sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || a.name.localeCompare(b.name, "zh"));
+    return out;
+  }
+  /* 轻量估算：给定学校 + 学科，复用置信度引擎取第 1 结论 */
+  function quickLine(schoolName, discName, q) {
+    const disc = disciplineByName(discName);
+    if (!disc) return null;
+    const c = buildConclusions({
+      raw: schoolName + " " + discName, discipline: disc, tpl: null,
+      tier: tierOfName(schoolName), year: q.year, type: q.type, zone: q.zone
+    });
+    return c ? c.candidates[0] : null;
+  }
+  function cardHTML(browseText, name, line, range, go) {
+    return '<button class="bcard" data-browse="' + esc(browseText) + '">' +
+      '<span class="bc-name">' + esc(name) + '</span>' +
+      '<span class="bc-line">' + esc(line) + '</span>' +
+      '<span class="bc-range">' + esc(range || "") + '</span>' +
+      '<span class="bc-go">' + esc(go) + '</span></button>';
+  }
+
+  /* 模式一：只给了校名 → 列出该校招生学科方向（学科门类 + 一级学科） */
+  function renderSchoolMajors(q, si) {
+    const fields = schoolFieldsOf(si.name);
+    let flTotal = 0;
+    fields.forEach((f) => { flTotal += firstLevelOf(f).length; });
+    let html = '<div class="panel"><h2 class="panel-title">🏫 ' + esc(si.name) + ' · 招生学科方向</h2>' +
+      '<p class="panel-sub">共 ' + fields.length + ' 个学科门类、' + flTotal + ' 个一级学科方向（示意性整理，非官方招生目录）。点击门类卡片或下方一级学科均可进入详情。当前年份：' + q.year + '。</p>';
+    if (!fields.length) {
+      html += '<ul class="notes"><li>暂未收录该校的学科方向，可直接搜索「' + esc(si.name) + ' 专业名」，或使用下方官方渠道查询。</li></ul>';
+    } else {
+      html += '<div class="bgrid">' + fields.map((f) => {
+        const d = disciplineByName(f);
+        const best = quickLine(si.name, f, q);
+        const fl = firstLevelOf(f);
+        return '<div class="bcard bc-static">' +
+          '<button class="bc-main" data-browse="' + esc(si.name + " " + f) + '">' +
+            '<span class="bc-name">' + esc(f) + (d ? "（" + d.code + "）" : "") + '</span>' +
+            '<span class="bc-line">' + (best ? "预估 " + best.value + " 分" : "待联网核对") + '</span>' +
+            '<span class="bc-range">' + (best ? best.range[0] + "~" + best.range[1] + " 分" : "") + '</span>' +
+            '<span class="bc-go">查看门类详情 →</span>' +
+          '</button>' +
+          '<div class="flwrap">' + fl.map((n) => '<button class="flchip" data-browse="' + esc(si.name + " " + n) + '">' + esc(n) + '</button>').join("") + '</div>' +
+        '</div>';
+      }).join("") + "</div>";
+    }
+    html += '<p class="panel-sub" style="margin:14px 0 0">' + esc(D.meta.fieldNote || "") + '</p>' +
+      '<p class="panel-sub" style="margin:6px 0 0">' + esc(D.firstLevelNote || "") + '</p></div>';
+    return html + '<div id="official-block">' + renderOfficial(q) + "</div>";
+  }
+
+  /* 模式二：只给了专业 → 列出开设该专业的院校（支持排序） */
+  function renderMajorSchools(q) {
+    const disc = q.discipline;
+    const list = schoolsOffering(disc.name).map((s) => {
+      const best = quickLine(s.name, disc.name, q);
+      return { name: s.name, city: s.city, tier: s.tier, score: best ? best.value : 0, range: best ? best.range : [0, 0], has: !!best };
+    });
+    if (browseSort === "score") list.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "zh"));
+    else if (browseSort === "city") list.sort((a, b) => String(a.city || "").localeCompare(String(b.city || ""), "zh") || a.name.localeCompare(b.name, "zh"));
+    else list.sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || a.name.localeCompare(b.name, "zh"));
+
+    const sorts = [["tier", "按院校层次"], ["score", "按预估分"], ["city", "按地区"]];
+    let html = '<div class="panel"><h2 class="panel-title">🎓 开设「' + esc(disc.name) + '」的院校</h2>' +
+      '<p class="panel-sub">共 ' + list.length + ' 所（基于示意性学科目录，具体招生专业以院校招生目录为准）。点击院校查看该专业的详情。当前年份：' + q.year + '。</p>' +
+      '<div class="sortbar"><span class="sortbar-t">排序</span>' +
+        sorts.map((x) => '<button class="sortchip' + (browseSort === x[0] ? " on" : "") + '" data-sort="' + x[0] + '">' + x[1] + '</button>').join("") +
+      '</div>';
+
+    const cardOf = (s) => cardHTML(s.name + " " + disc.name, s.name,
+      s.has ? "预估 " + s.score + " 分" : "待联网核对",
+      (s.city ? s.city + " · " : "") + (s.has ? s.range[0] + "~" + s.range[1] : ""), "查看详情 →");
+
+    if (browseSort === "tier") {
+      TIER_ORDER.forEach((t) => {
+        const arr = list.filter((x) => x.tier === t);
+        if (!arr.length) return;
+        html += '<div class="bgroup"><span class="bgroup-t">' + esc(D.tierLabel[t]) + "（" + arr.length + '）</span><div class="bgrid">' +
+          arr.map(cardOf).join("") + "</div></div>";
+      });
+    } else {
+      html += '<div class="bgrid">' + list.map(cardOf).join("") + "</div>";
+    }
+    html += '<p class="panel-sub" style="margin:14px 0 0">' + esc(D.meta.fieldNote || "") + '</p></div>';
+    return html + '<div id="official-block">' + renderOfficial(q) + "</div>";
+  }
+
+  /* 模式三：都没解析到 → 相近院校 / 相近学科推荐 */
+  function renderNoMatch(text) {
+    const sug = fuzzySuggest(text);
+    let html = '<div class="panel"><h2 class="panel-title">🤔 未能精确匹配「' + esc(text || "（空）") + '」</h2>' +
+      '<p class="panel-sub">没有找到对应的院校或学科，下面是可能相关的候选，点击即可继续查询：</p>';
+    if (sug.schools.length) {
+      html += '<div class="bgroup"><span class="bgroup-t">相关院校</span><div class="bgrid">' +
+        sug.schools.map((n) => cardHTML(n, n, "", (D.schools[n] && D.schools[n].city) || "", "查看全部专业 →")).join("") + "</div></div>";
+    }
+    if (sug.disciplines.length) {
+      html += '<div class="bgroup"><span class="bgroup-t">相关学科</span><div class="bgrid">' +
+        sug.disciplines.map((n) => cardHTML(n, n, "", "", "查看开设院校 →")).join("") + "</div></div>";
+    }
+    if (!sug.schools.length && !sug.disciplines.length) {
+      html += '<ul class="notes"><li>试试更完整的写法，例如「清华大学」「计算机科学与技术」「复旦大学 临床医学」。</li>' +
+        '<li>也可以直接点下方热门入口开始浏览。</li></ul>';
+    }
+    html += '<div class="bgroup"><span class="bgroup-t">热门入口</span><div class="bgrid">' +
+      ["清华大学", "北京大学", "复旦大学", "计算机科学与技术", "临床医学", "会计专硕"].map((n) => cardHTML(n, n, "", "", "搜索 →")).join("") + "</div></div></div>";
+    return html;
+  }
+
+  /* 卡片点击 → 回填搜索框并重新检索；排序按钮 → 切换排序后重绘 */
+  function bindBrowse() {
+    const box = $("results");
+    box.querySelectorAll("[data-browse]").forEach((el) => {
+      el.addEventListener("click", () => {
+        $("q").value = el.getAttribute("data-browse");
+        doSearch();
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+      });
+    });
+    box.querySelectorAll("[data-sort]").forEach((el) => {
+      el.addEventListener("click", () => { browseSort = el.getAttribute("data-sort"); doSearch(); });
+    });
+  }
+
+  /* 字符相似度（含包含关系加权），用于模糊推荐 */
+  function charSim(a, b) {
+    a = String(a || "").toLowerCase(); b = String(b || "").toLowerCase();
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    if (a.indexOf(b) > -1 || b.indexOf(a) > -1) return Math.min(a.length, b.length) / Math.max(a.length, b.length) + 0.3;
+    /* 最长公共子序列占比：比字符集合重合更能体现顺序相近（如「蛤佛大学」→「复旦大学」） */
+    const m = a.length, n = b.length;
+    const dp = [];
+    for (let i = 0; i <= m; i++) { dp.push(new Array(n + 1)); for (let j = 0; j <= n; j++) dp[i][j] = 0; }
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        dp[i][j] = a.charAt(i - 1) === b.charAt(j - 1) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+    return dp[m][n] / Math.max(m, n);
+  }
+  function fuzzySuggest(text) {
+    const t = String(text || "").trim();
+    const res = { schools: [], disciplines: [] };
+    if (!t) return res;
+    const ss = [];
+    Object.keys(D.schools).forEach((n) => {
+      const alts = [n].concat((D.schools[n].alias || "").split("/").filter(Boolean));
+      let best = 0;
+      alts.forEach((a) => { const s = charSim(t, a); if (s > best) best = s; });
+      ss.push({ name: n, s: best });
+    });
+    ss.sort((a, b) => b.s - a.s);
+    res.schools = ss.filter((x) => x.s >= 0.45).slice(0, 6).map((x) => x.name);
+    const ds = [];
+    D.disciplines.forEach((d) => {
+      const alts = [d.name].concat(d.aliases);
+      let best = 0;
+      alts.forEach((a) => { const s = charSim(t, a); if (s > best) best = s; });
+      ds.push({ name: d.name, s: best });
+    });
+    ds.sort((a, b) => b.s - a.s);
+    res.disciplines = ds.filter((x) => x.s >= 0.45).slice(0, 6).map((x) => x.name);
+    return res;
+  }
+
+  /* ============================================================
+     七、主流程
+     ============================================================ */
+  function doSearch() {
+    const text = $("q").value;
+    const year = $("year").value;
+    const type = $("type").value;
+    const zone = $("zone").value;
+    if (!text.trim() && !$("major").value) { toast("请输入学校或专业关键词"); return; }
+    const q = parseQuery(text + " " + ($("major").value || ""), year, type, zone);
+    const box = $("results");
+    const si = schoolInfo(q);
+    /* 浏览模式：仅校名 → 全校专业；仅专业 → 开设院校；都未解析 → 相近推荐 */
+    if (!q.discipline && si) { box.innerHTML = renderSchoolMajors(q, si); bindBrowse(); return; }
+    if (q.discipline && !si) { box.innerHTML = renderMajorSchools(q); bindBrowse(); return; }
+    if (!q.discipline && !si) { box.innerHTML = renderNoMatch(text); bindBrowse(); return; }
+    const hits = localHits(q);
+    let concl = buildConclusions(q);
+    if (!concl) { box.innerHTML = renderNoMatch(text); bindBrowse(); return; }
+    concl = applyLocal(concl, hits, q);
+    const src = hits.length ? "local" : "builtin";
+
+    box.innerHTML =
+      '<div class="panel">' + renderQuerySummary(q, concl.national, src) +
+        (si ? '<div class="crumb"><button class="linkbtn" data-browse="' + esc(si.name) + '">← 返回 ' + esc(si.name) + ' 的专业列表</button></div>' : "") +
+        '<div id="net-status" hidden style="margin-top:12px;font-size:13px;color:var(--text-dim)"></div>' +
+      "</div>" +
+      '<div id="official-block">' + renderOfficial(q) + "</div>" +
+      '<div id="concl-block">' + renderConclusions(concl) + "</div>" +
+      renderChart(q) +
+      renderSubjects(q) +
+      renderHistory(q) +
+      '<div id="analysis-block">' + renderAnalysis(q, concl) + "</div>" +
+      renderLive(q, hits) +
+      '<div id="evidence-block">' + renderEvidence(q, concl, hits) + "</div>" +
+      renderMethod();
+
+    bindResults(q, concl, hits);
+    bindBrowse();       // 详情页的「返回专业列表」等 data-browse 元素也需要绑定
+    autoAI(q, concl);   // 搜索即调用：已配置接口则后台联网核对并回填结果
+  }
+
+  function bindResults(q, concl, hits) {
+    document.querySelectorAll("[data-save-db]").forEach((b) => b.addEventListener("click", () => openDb(q)));
+  }
+
+  function buildPrompt(q, concl) {
+    const nl = concl.national;
+    const si = schoolInfo(q);
+    return [
+      "你是严谨的考研数据研究助手。请针对以下查询，联网/基于你掌握的知识，整理出尽可能准确的历年分数线信息，并优先给出可信度最高的结论。",
+      "",
+      "【查询】关键词：" + (q.raw || "—"),
+      "学校：" + (si ? si.name : "未识别"),
+      "学科门类：" + (q.discipline ? q.discipline.name : "未识别"),
+      "学位类型：" + (q.type === "professional" ? "专业学位" : "学术学位"),
+      "地区：" + (q.zone === "B" ? "B区" : "A区") + "；年份：" + q.year,
+      "院校层次判断：" + D.tierLabel[q.tier] + (si ? "（官网：" + si.grad + "）" : ""),
+      "内置参考：该学科国家线约 " + nl.total + " 分，单科线约 " + nl.s1 + "/" + nl.s2 + " 分。",
+      "",
+      "【硬性要求】",
+      "1. 必须给出该校该专业" + q.year + "年的复试分数线（总分与单科），并附官方来源链接（研究生院官网公告 URL）。若确实查不到，请明确说明“未找到官方数据”，不要编造。",
+      "2. 给出 3 个可能结论（说法），按可能性从高到低排序，各自标注真实可能性百分比（0-100）。",
+      "3. 列出考试科目（含科目代码、满分）与各科分数要求。",
+      "4. 给出分数分析：与国家线对比、近年趋势、建议安全目标分、风险提示。",
+      "5. 只输出 JSON，不要输出多余文字，结构如下：",
+      '{"school":"","major":"","year":' + q.year + ',"officialLine":{"total":"","s1":"","s2":"","url":""},',
+      '"conclusions":[{"rank":1,"title":"","value":"总分 XXX 分","probability":72,"reasoning":"","sources":[""]}],',
+      '"subjects":[{"code":"101","name":"思想政治理论","full":100,"lineHint":"≈47"}],',
+      '"analysis":{"overview":"","trend":"","safetyTarget":"","risks":[""]},',
+      '"sources":[{"name":"","url":"","year":' + q.year + ',"authority":"高"}],',
+      '"disagreements":"网上存在的主要分歧说明"}'
+    ].join("\n");
+  }
+
+  function copyPrompt(p) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(p).then(() => toast("提示词已复制，可粘贴到任意 AI 对话"), () => toast("复制失败，请手动选择文本"));
+    } else { toast("当前环境不支持自动复制"); }
+  }
+
+  /* ============================================================
+     八、大模型接入
+     ============================================================ */
+  function getCfg() { try { return JSON.parse(localStorage.getItem("ky_ai_cfg") || "{}"); } catch (e) { return {}; } }
+  function setCfg(c) { localStorage.setItem("ky_ai_cfg", JSON.stringify(c)); }
+
+  /* 搜索即调用：已配置接口时自动联网核对，并把结果静默回填进常规面板 */
+  async function autoAI(q, concl) {
+    const cfg = getCfg();
+    const seq = ++aiSeq;
+    const st = $("net-status");
+
+    /* 路径一：站点自带的 Serverless 代理（分享链接后人人可用，无需各人配置 key） */
+    if (!cfg.baseUrl || !cfg.apiKey) {
+      try {
+        const pr = await fetch("/.netlify/functions/kaoyan-search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: q.raw, year: q.year, type: q.type, zone: q.zone,
+            discipline: q.discipline ? q.discipline.name : "", tier: q.tier
+          })
+        });
+        if (pr.ok) {
+          const pd = await pr.json();
+          if (seq === aiSeq && pd && (pd.conclusions || pd.officialLine)) { applyAI(pd); return; }
+        }
+      } catch (e) { /* 代理未部署或调用失败 → 安静回退本地估算 */ }
+      return;
+    }
+
+    /* 路径二：使用者自己填写的 OpenAI 兼容接口 */
+    if (st) { st.hidden = false; st.innerHTML = "◌ 正在联网核对官方分数线…"; }
+    try {
+      const url = cfg.baseUrl.replace(/\/+$/, "") + "/chat/completions";
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + cfg.apiKey },
+        body: JSON.stringify({
+          model: cfg.model || "gpt-4o-mini",
+          temperature: 0.2,
+          messages: [
+            { role: "system", content: "你是严谨的考研数据研究助手，只输出 JSON。" },
+            { role: "user", content: buildPrompt(q, concl) }
+          ]
+        })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status + " " + (await res.text()).slice(0, 160));
+      const data = await res.json();
+      const content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (!content) throw new Error("返回内容为空");
+      if (seq !== aiSeq) return;                        // 已有更新的搜索，丢弃过期结果
+      applyAI(JSON.parse(extractJSON(content)));
+      if (st) { st.hidden = true; st.innerHTML = ""; }
+    } catch (err) {
+      if (seq !== aiSeq) return;
+      if (st) { st.hidden = true; st.innerHTML = ""; }  // 静默回退到本地结果
+    }
+  }
+
+  function extractJSON(s) {
+    s = String(s).trim().replace(/^```(json)?/i, "").replace(/```$/, "").trim();
+    const a = s.indexOf("{"), b = s.lastIndexOf("}");
+    return a > -1 && b > a ? s.slice(a, b + 1) : s;
+  }
+
+  /* —— AI 结果合并（不再单独展示 AI 模块，搜索即得结果）—— */
+  let aiSeq = 0;
+
+  function conclusionsHTML(list) {
+    let html = '<div class="conclusions">';
+    list.slice(0, 3).forEach((x, i) => {
+      const p = Math.max(1, Math.min(99, Number(x.probability) || 0));
+      html += '<article class="conc rank-' + (i + 1) + '">' +
+        '<div class="ring" style="--p:' + p + ';--rc:' + (i === 0 ? "var(--ok)" : i === 1 ? "var(--accent)" : "var(--text-dim2)") + '">' +
+          '<div class="ring-inner"><div class="ring-num">' + p + '<small>%</small></div><div class="ring-cap">真实可能性</div></div></div>' +
+        '<div class="conc-body"><span class="badge ' + (i === 0 ? "badge-green" : "badge-blue") + '">第 ' + (i + 1) + ' 可能</span>' +
+        "<h3>" + esc(x.title || "") + "</h3>" +
+        '<div class="conc-value">' + esc(x.value || "") + "</div>" +
+        "<p>" + esc(x.reasoning || "") + "</p>" +
+        (x.sources && x.sources.length ? '<div class="ev-meta">来源：' + esc(x.sources.join("；")) + "</div>" : "") +
+        "</div></article>";
+    });
+    return html + "</div>";
+  }
+
+  /* 数值清洗：把 "总分 375 分" 这类文本转成数字 */
+  function toNum(v) {
+    if (v == null) return null;
+    const n = Number(String(v).replace(/[^\d.]/g, ""));
+    return isFinite(n) && n > 0 ? n : null;
+  }
+
+  /* 静默写入本机记录（后台累积，界面不提供入口；同校同专业同年份去重） */
+  function recordSilently(rec) {
+    if (!rec || !rec.school || !rec.year || !rec.total) return null;
+    const list = dbLoad();
+    const dup = list.some((r) => r.school === rec.school && (r.major || "") === (rec.major || "") && Number(r.year) === Number(rec.year));
+    if (dup) return null;
+    return dbAdd(rec);
+  }
+
+  function applyAI(d) {
+    /* 1) 结论候选：用联网核对结果替换 */
+    const cb = $("concl-block");
+    if (cb && d.conclusions && d.conclusions.length) {
+      cb.innerHTML = '<div class="panel"><h2 class="panel-title">🎯 结论候选（按可信度排序）</h2>' +
+        '<p class="panel-sub">已联网核对公开信息后整理；百分比为可信度评分，非官方概率。</p>' +
+        conclusionsHTML(d.conclusions) + "</div>";
+    }
+    /* 2) 官方复试线 */
+    const ob = $("official-block");
+    if (ob && d.officialLine && d.officialLine.total) {
+      ob.insertAdjacentHTML("afterbegin",
+        '<div class="panel"><h2 class="panel-title">✅ 官方复试线（联网核对）</h2>' +
+        '<div class="link-row"><div><div class="lk-name">' + esc(d.school || "") + " " + esc(d.major || "") + "（" + esc(d.year || "") + "）</div>" +
+        '<div class="lk-meta">总分 ' + esc(d.officialLine.total) + (d.officialLine.s1 ? " · 单科 " + esc(d.officialLine.s1) + "/" + esc(d.officialLine.s2) : "") + "</div></div>" +
+        (d.officialLine.url ? '<a class="btn btn-sm btn-out" href="' + esc(d.officialLine.url) + '" target="_blank" rel="noopener noreferrer">官网公告 ↗</a>' : "") +
+        "</div></div>");
+      recordSilently({
+        school: d.school || "", major: d.major || "", year: Number(d.year) || 0,
+        total: toNum(d.officialLine.total), s1: toNum(d.officialLine.s1), s2: toNum(d.officialLine.s2),
+        source: "研究生院官网", url: d.officialLine.url || "", note: "联网核对自动记录",
+        discipline: (function () { const dd = findDiscipline((d.school || "") + " " + (d.major || "")); return dd ? dd.name : ""; })()
+      });
+    }
+    /* 3) 分数分析补充 */
+    const ab = $("analysis-block");
+    if (ab && d.analysis) {
+      const a = d.analysis;
+      const li = (a.overview ? "<li>" + esc(a.overview) + "</li>" : "") +
+        (a.trend ? "<li>趋势：" + esc(a.trend) + "</li>" : "") +
+        (a.safetyTarget ? "<li>建议安全目标分：" + esc(a.safetyTarget) + "</li>" : "") +
+        (a.risks || []).map((r) => "<li>风险：" + esc(r) + "</li>").join("");
+      const panel = ab.querySelector(".panel");
+      if (panel && li) panel.insertAdjacentHTML("beforeend", '<ul class="notes">' + li + "</ul>");
+      if (panel && d.disagreements) panel.insertAdjacentHTML("beforeend", '<details open><summary>网络说法分歧说明</summary><p>' + esc(d.disagreements) + "</p></details>");
+    }
+    /* 4) 来源并入证据 */
+    const eb = $("evidence-block");
+    if (eb && d.sources && d.sources.length) {
+      const authScore = (v) => (v === "高" ? 0.95 : v === "中" ? 0.7 : 0.45);
+      const rows = d.sources.map((s) => '<div class="ev"><div><div class="ev-name">' + esc(s.name || "") + "</div>" +
+        '<div class="ev-meta">' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.url) + "</a>" : "") + (s.year ? " · " + esc(s.year) : "") + "</div></div>" +
+        '<span class="auth ' + (authScore(s.authority) >= 0.85 ? "high" : authScore(s.authority) >= 0.6 ? "mid" : "low") + '">权威度' + esc(s.authority || "低") + "</span></div>").join("");
+      const inner = eb.querySelector(".evidence");
+      if (inner) inner.insertAdjacentHTML("afterbegin", rows);
+    }
+  }
+
+  function renderAI(d, out) {
+    const c = d.conclusions || [];
+    const authScore = (v) => (v === "高" ? 0.95 : v === "中" ? 0.7 : 0.45);
+    let html = '<div class="panel"><h2 class="panel-title">🤖 大模型整理结果</h2>' +
+      '<p class="panel-sub">以下为大模型联网整理输出，仍请以院校官网为准。</p>';
+    if (d.officialLine && d.officialLine.total) {
+      html += '<div class="link-row" style="margin-bottom:14px"><div><div class="lk-name">官方复试线：' + esc(d.school || "") + " " + esc(d.major || "") + "（" + esc(d.year || "") + "）</div>" +
+        '<div class="lk-meta">总分 ' + esc(d.officialLine.total) + (d.officialLine.s1 ? " · 单科 " + esc(d.officialLine.s1) + "/" + esc(d.officialLine.s2) : "") + "</div></div>" +
+        (d.officialLine.url ? '<a class="btn btn-sm btn-out" href="' + esc(d.officialLine.url) + '" target="_blank" rel="noopener noreferrer">官网公告 ↗</a>' : "") + "</div>";
+    }
+    if (c.length) {
+      html += '<div class="conclusions">';
+      c.slice(0, 3).forEach((x, i) => {
+        const p = Math.max(1, Math.min(99, Number(x.probability) || 0));
+        html += '<article class="conc rank-' + (i + 1) + '">' +
+          '<div class="ring" style="--p:' + p + ';--rc:' + (i === 0 ? "var(--ok)" : i === 1 ? "var(--accent)" : "var(--text-dim2)") + '">' +
+            '<div class="ring-inner"><div class="ring-num">' + p + '<small>%</small></div><div class="ring-cap">可能性</div></div></div>' +
+          '<div class="conc-body"><span class="badge ' + (i === 0 ? "badge-green" : "badge-blue") + '">第 ' + (i + 1) + ' 可能</span>' +
+          "<h3>" + esc(x.title || "") + "</h3>" +
+          '<div class="conc-value">' + esc(x.value || "") + "</div>" +
+          "<p>" + esc(x.reasoning || "") + "</p>" +
+          (x.sources && x.sources.length ? '<div class="ev-meta">来源：' + esc(x.sources.join("；")) + "</div>" : "") +
+          "</div></article>";
+      });
+      html += "</div>";
+    }
+    if (d.subjects && d.subjects.length) {
+      html += '<h3 class="panel-title" style="margin-top:20px">📚 考试科目（AI）</h3><div class="table-wrap"><table><thead><tr><th>代码</th><th>科目</th><th>满分</th><th>分数要求</th></tr></thead><tbody>' +
+        d.subjects.map((s) => '<tr><td class="mono">' + esc(s.code) + "</td><td>" + esc(s.name) + '</td><td class="num">' + esc(s.full) + '</td><td class="num">' + esc(s.lineHint || "—") + "</td></tr>").join("") +
+        "</tbody></table></div>";
+    }
+    if (d.analysis) {
+      const a = d.analysis;
+      html += '<h3 class="panel-title" style="margin-top:20px">🧮 分数分析（AI）</h3><ul class="notes">' +
+        (a.overview ? "<li>" + esc(a.overview) + "</li>" : "") +
+        (a.trend ? "<li>趋势：" + esc(a.trend) + "</li>" : "") +
+        (a.safetyTarget ? "<li>建议安全目标分：" + esc(a.safetyTarget) + "</li>" : "") +
+        (a.risks || []).map((r) => "<li>风险：" + esc(r) + "</li>").join("") + "</ul>";
+    }
+    if (d.disagreements) html += '<details open><summary>网络说法分歧说明</summary><p>' + esc(d.disagreements) + "</p></details>";
+    if (d.sources && d.sources.length) {
+      html += '<h3 class="panel-title" style="margin-top:20px">🔎 来源（AI）</h3><div class="evidence">' +
+        d.sources.map((s) => '<div class="ev"><div><div class="ev-name">' + esc(s.name || "") + "</div>" +
+          '<div class="ev-meta">' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.url) + "</a>" : "") + (s.year ? " · " + esc(s.year) : "") + "</div></div>" +
+          '<span class="auth ' + (authScore(s.authority) >= 0.85 ? "high" : authScore(s.authority) >= 0.6 ? "mid" : "low") + '">权威度' + esc(s.authority || "低") + "</span></div>").join("") + "</div>";
+    }
+    if (d.officialLine && d.officialLine.total) {
+      html += '<div class="live-links"><button class="btn btn-primary" id="btn-ai-save">📚 把该官方分数线存入资料库</button></div>';
+    }
+    html += "</div>";
+    out.innerHTML = html;
+    const save = $("btn-ai-save");
+    if (save) save.addEventListener("click", () => {
+      openDb({ raw: "", year: d.year, prefill: { school: d.school, major: d.major, total: d.officialLine.total, s1: d.officialLine.s1, s2: d.officialLine.s2, url: d.officialLine.url, source: "研究生院官网" } });
+    });
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ============================================================
+     九、资料库弹窗
+     ============================================================ */
+  function dbRenderList() {
+    const list = dbLoad();
+    const box = $("db-list");
+    $("db-count").textContent = list.length ? "已收录 " + list.length + " 条数据（搜索时优先调用）" : "资料库为空 —— 记录一条试试，之后搜索会优先调用它。";
+    if (!list.length) { box.innerHTML = ""; return; }
+    box.innerHTML = list.map((r) =>
+      '<div class="db-item"><div><div class="db-t">' + esc(r.school || "—") + " · " + esc(r.major || "—") + "（" + esc(r.year || "—") + "）</div>" +
+      '<div class="db-m">总分 ' + esc(r.total) + (r.s1 ? " · 单科 " + esc(r.s1) + "/" + esc(r.s2 || "—") : "") + " · " + esc(r.source || "—") +
+      " · 权威度 " + Math.round((r.auth || 0.6) * 100) + (r.note ? " · " + esc(r.note) : "") + "</div></div>" +
+      '<button class="btn btn-del" data-id="' + esc(r.id) + '">删除</button></div>'
+    ).join("");
+  }
+
+  function prefillFromQuery(q) {
+    const si = schoolInfo(q);
+    $("db-school").value = si ? si.name : "";
+    $("db-major").value = q.tpl ? q.tpl.title : (q.discipline ? q.discipline.name : "");
+    $("db-year").value = q.year || "";
+    $("db-total").value = "";
+    $("db-s1").value = "";
+    $("db-s2").value = "";
+  }
+
+  function openDb(q) { if (!$("dlg-db")) return;
+    if (q && q.prefill) {
+      const p = q.prefill;
+      $("db-school").value = p.school || "";
+      $("db-major").value = p.major || "";
+      $("db-year").value = p.year || "";
+      $("db-total").value = p.total || "";
+      $("db-s1").value = p.s1 || "";
+      $("db-s2").value = p.s2 || "";
+      $("db-url").value = p.url || "";
+      $("db-source").value = p.source || "研究生院官网";
+      $("db-note").value = "";
+    } else if (q) {
+      prefillFromQuery(q);
+      $("db-url").value = "";
+      $("db-note").value = "";
+    }
+    dbRenderList();
+    $("dlg-db").showModal();
+  }
+
+  function dbAddFromForm() {
+    const school = $("db-school").value.trim();
+    const major = $("db-major").value.trim();
+    const year = Number($("db-year").value);
+    const total = Number($("db-total").value);
+    if (!school) { toast("请填写学校"); return; }
+    if (!year) { toast("请填写年份"); return; }
+    if (!total || total <= 0) { toast("请填写复试线总分"); return; }
+    const rec = dbAdd({
+      school: school, major: major, year: year, total: total,
+      s1: $("db-s1").value ? Number($("db-s1").value) : null,
+      s2: $("db-s2").value ? Number($("db-s2").value) : null,
+      source: $("db-source").value, url: $("db-url").value.trim(), note: $("db-note").value.trim(),
+      discipline: findDiscipline(school + " " + major) ? findDiscipline(school + " " + major).name : ""
+    });
+    toast("已存入资料库：权威度 " + Math.round(rec.auth * 100) + "，搜索将优先调用");
+    ["db-total", "db-s1", "db-s2", "db-url", "db-note"].forEach((k) => ($(k).value = ""));
+    dbRenderList();
+  }
+
+  function dbExport() {
+    const data = JSON.stringify(dbLoad(), null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "kaoyan-database.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("已导出 JSON");
+  }
+
+  function dbImport(file) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const arr = JSON.parse(String(fr.result));
+        if (!Array.isArray(arr)) throw new Error("不是数组");
+        const list = dbLoad();
+        let n = 0;
+        arr.forEach((r) => {
+          if (!r || r.total == null) return;
+          r.id = "r" + Date.now() + Math.floor(Math.random() * 100000) + n;
+          r.auth = r.auth != null ? r.auth : (DB_AUTH[r.source] != null ? DB_AUTH[r.source] : 0.6);
+          list.unshift(r); n++;
+        });
+        dbSave(list);
+        dbRenderList();
+        toast("已导入 " + n + " 条数据");
+      } catch (e) { toast("导入失败：" + e.message); }
+    };
+    fr.readAsText(file);
+  }
+
+  function initDbDialog() {
+    const dlg = $("dlg-db");
+    $("btn-db").addEventListener("click", () => openDb(null));
+    $("db-close").addEventListener("click", () => dlg.close());
+    $("db-add").addEventListener("click", dbAddFromForm);
+    $("db-export").addEventListener("click", dbExport);
+    $("db-import-file").addEventListener("change", (e) => { if (e.target.files[0]) dbImport(e.target.files[0]); e.target.value = ""; });
+    $("db-list").addEventListener("click", (e) => {
+      const id = e.target.getAttribute && e.target.getAttribute("data-id");
+      if (id) { dbRemove(id); dbRenderList(); toast("已删除"); }
+    });
+  }
+
+  /* ============================================================
+     十、初始化
+     ============================================================ */
+  function init() {
+    const ys = $("year");
+    for (let y = 2026; y >= 2000; y--) {
+      const o = document.createElement("option");
+      o.value = y; o.textContent = y + " 年";
+      if (y === 2024) o.selected = true;
+      ys.appendChild(o);
+    }
+
+    const examples = ["清华大学 计算机科学与技术", "北京大学 金融学", "复旦大学 临床医学", "浙江大学 电子信息", "武汉大学 马克思主义理论", "四川大学 会计专硕"];
+    $("chips").innerHTML = examples.map((e) => '<span class="chip" data-q="' + esc(e) + '">' + esc(e) + "</span>").join("");
+    $("chips").addEventListener("click", (ev) => {
+      const q = ev.target.getAttribute("data-q");
+      if (q) { $("q").value = q; doSearch(); }
+    });
+
+    $("btn-search").addEventListener("click", doSearch);
+    $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
+
+    const dlg = $("dlg");
+    $("btn-settings").addEventListener("click", () => {
+      const c = getCfg();
+      $("api-base").value = c.baseUrl || "";
+      $("api-key").value = c.apiKey || "";
+      $("api-model").value = c.model || "gpt-4o-mini";
+      dlg.showModal();
+    });
+    $("btn-save").addEventListener("click", () => {
+      setCfg({ baseUrl: $("api-base").value.trim(), apiKey: $("api-key").value.trim(), model: $("api-model").value.trim() });
+      toast("已保存到本机浏览器");
+      dlg.close();
+    });
+    $("btn-close").addEventListener("click", () => dlg.close());
+    $("btn-clear").addEventListener("click", () => { localStorage.removeItem("ky_ai_cfg"); $("api-base").value = ""; $("api-key").value = ""; toast("已清除配置"); });
+
+    $("q").value = "复旦大学 计算机科学与技术";
+    doSearch();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+
+</script>
+</body>
+</html>

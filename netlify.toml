@@ -1,0 +1,6 @@
+# Netlify 配置：声明 Serverless 函数目录
+# 注意：拖拽上传（Drop）只能发静态文件，带不上函数。
+# 函数需通过「连接 Git 仓库」或 Netlify CLI 部署，发布后地址为：
+#   https://<你的站点>/.netlify/functions/kaoyan-search
+[functions]
+  directory = "netlify/functions"

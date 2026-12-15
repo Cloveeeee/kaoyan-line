@@ -1,0 +1,30 @@
+﻿=== 上传到 GitHub（照这个做）===
+
+【最快进入上传页】把浏览器地址改成（换成你的用户名）：
+https://github.com/你的用户名/kaoyan-line/upload/main
+
+【要拖的文件】本文件夹里的全部内容，Ctrl+A 全选后整体拖进网页虚线框：
+  index.html
+  kaoyan-wechat.html
+  selftest.html
+  netlify.toml
+  README.md
+  netlify / functions / kaoyan-search.js      <-- 这个层级必须保留！
+
+【关键检查】上传列表里必须出现：netlify/functions/kaoyan-search.js
+  若只显示 kaoyan-search.js，说明层级丢了，Netlify 不会生成函数。
+  补救：GitHub 里 Add file -> Create new file，文件名直接输入
+        netlify/functions/kaoyan-search.js（斜杠会自动建目录），粘贴内容后提交。
+
+【最后】点 Commit changes
+
+=== 下一步：Netlify ===
+Add new project -> Import an existing project -> GitHub -> 选择该仓库
+  Build command：留空
+  Publish directory：.          <-- 一个英文句点，填错是最常见的失败原因
+部署后：Project configuration -> Environment variables 添加
+  LLM_API_KEY（必填）、SEARCH_API_KEY（建议）
+改完必须 Trigger deploy 重新部署一次才生效。
+
+=== 部署后自检 ===
+打开 https://你的站点/selftest.html ，四个点全绿即成功。
