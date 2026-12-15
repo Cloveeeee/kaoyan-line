@@ -8,7 +8,8 @@
 //    LLM_API_KEY    必填  大模型密钥（DeepSeek / 智谱 / 通义 / OpenAI 兼容均可）
 //    LLM_BASE_URL   可选  默认 https://api.deepseek.com/v1
 //    LLM_MODEL      可选  默认 deepseek-chat
-//    SEARCH_API_KEY 可选  Tavily 搜索密钥；填了才会真正联网抓取资料
+//    SEARCH_PROVIDER 可选 联网方式：deepseek（推荐，模型自带联网，不用额外密钥）/ tavily / bocha
+//    SEARCH_API_KEY  可选  仅 tavily / bocha 需要；deepseek 模式不用填
 //
 //  返回结构（与前端页面约定一致）：
 //    { school, major, year, officialLine:{total,s1,s2,url},
@@ -20,6 +21,10 @@
 
 const BASE = process.env.LLM_BASE_URL || "https://api.deepseek.com/v1";
 const MODEL = process.env.LLM_MODEL || "deepseek-chat";
+// 联网搜索服务商：deepseek（推荐，用大模型自带联网，无需额外密钥）/ tavily / bocha
+const SEARCH_PROVIDER = (process.env.SEARCH_PROVIDER || "tavily").toLowerCase();
+// deepseek 模式：搜索由模型自己在服务端完成，因此不需要 SEARCH_API_KEY
+const MODEL_SEARCH = SEARCH_PROVIDER === "deepseek";
 
 exports.handler = async (event) => {
   const headers = {
@@ -37,7 +42,8 @@ exports.handler = async (event) => {
         ok: true,
         service: "kaoyan-search",
         llmConfigured: ready,
-        searchConfigured: !!process.env.SEARCH_API_KEY,
+        searchConfigured: !!process.env.SEARCH_API_KEY || MODEL_SEARCH,
+        searchProvider: SEARCH_PROVIDER,
         llmBaseUrl: BASE,
         model: MODEL,
         hint: ready
@@ -76,43 +82,73 @@ exports.handler = async (event) => {
   const disc = String(req.discipline || "").slice(0, 40);
   const zone = String(req.zone || "A").slice(0, 2);
 
-  // ---------- 1) 可选：联网搜索，拿到真实资料 ----------
+  // ---------- 1) 可选：联网搜索，拿到真实资料（支持 Tavily / 博查） ----------
   let evidence = "";
   let searchNote = "";
   const SEARCH_KEY = process.env.SEARCH_API_KEY;
-  if (SEARCH_KEY) {
+  if (SEARCH_KEY && !MODEL_SEARCH) {
     try {
       const ctl = new AbortController();
       const t = setTimeout(() => ctl.abort(), 12000);
-      const r = await fetch("https://api.tavily.com/search", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          // Tavily 现行鉴权：Bearer 请求头；同时保留 body 里的 api_key 以兼容旧版
-          Authorization: "Bearer " + SEARCH_KEY,
-        },
-        signal: ctl.signal,
-        body: JSON.stringify({
-          api_key: SEARCH_KEY,
-          query: `${year}年 ${query} 硕士研究生 复试分数线 官网`,
-          search_depth: "basic",
-          max_results: 6,
-          include_answer: true,
-        }),
-      });
-      clearTimeout(t);
-      if (r.ok) {
-        const d = await r.json();
-        const items = (d.results || [])
-          .map((x, i) => `[${i + 1}] ${x.title || ""}\n${x.url || ""}\n${(x.content || "").slice(0, 700)}`)
-          .join("\n\n");
-        evidence = (d.answer ? "搜索摘要：" + d.answer + "\n\n" : "") + items;
+      const q = `${year}年 ${query} 硕士研究生 复试分数线 官网`;
+      let r = null;
+      let items = "";
+      let answer = "";
+
+      if (SEARCH_PROVIDER === "bocha") {
+        // 博查 Web Search API（国内可用）
+        r = await fetch("https://api.bochaai.com/v1/web-search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + SEARCH_KEY },
+          signal: ctl.signal,
+          body: JSON.stringify({ query: q, count: 8, summary: true, freshness: "noLimit" }),
+        });
+        if (r.ok) {
+          const d = await r.json();
+          const wp = (d && d.data && d.data.webPages) || (d && d.webPages) || null;
+          const arr = (wp && wp.value) || [];
+          items = arr
+            .map((x, i) => `[${i + 1}] ${x.name || ""}\n${x.url || ""}\n${String(x.summary || x.snippet || "").slice(0, 700)}`)
+            .join("\n\n");
+        }
       } else {
-        searchNote = "搜索接口返回 HTTP " + r.status;
+        // Tavily Search API
+        r = await fetch("https://api.tavily.com/search", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            // Tavily 现行鉴权：Bearer 请求头；同时保留 body 里的 api_key 以兼容旧版
+            Authorization: "Bearer " + SEARCH_KEY,
+          },
+          signal: ctl.signal,
+          body: JSON.stringify({
+            api_key: SEARCH_KEY,
+            query: q,
+            search_depth: "basic",
+            max_results: 6,
+            include_answer: true,
+          }),
+        });
+        if (r.ok) {
+          const d = await r.json();
+          answer = d.answer || "";
+          items = (d.results || [])
+            .map((x, i) => `[${i + 1}] ${x.title || ""}\n${x.url || ""}\n${(x.content || "").slice(0, 700)}`)
+            .join("\n\n");
+        }
+      }
+
+      clearTimeout(t);
+      if (r && r.ok && items) {
+        evidence = (answer ? "搜索摘要：" + answer + "\n\n" : "") + items;
+      } else if (r && r.ok) {
+        searchNote = "搜索返回了空结果（服务：" + SEARCH_PROVIDER + "）";
+      } else {
+        searchNote = "搜索接口返回 HTTP " + (r ? r.status : "?") + "（服务：" + SEARCH_PROVIDER + "）";
       }
     } catch (e) {
       // 搜索失败不阻断，但要留下痕迹，便于排查（不再静默）
-      searchNote = "搜索调用失败：" + (e && e.message ? e.message : String(e));
+      searchNote = "搜索调用失败：" + (e && e.message ? e.message : String(e)) + "（服务：" + SEARCH_PROVIDER + "）";
     }
   }
 
@@ -121,9 +157,11 @@ exports.handler = async (event) => {
   const user = [
     "【查询】" + query + "（学科门类：" + (disc || "未识别") + "；地区：" + zone + "区；年份：" + year + "）",
     "",
-    evidence
-      ? "【联网检索到的资料】\n" + evidence + "\n"
-      : "【注意】本次未获得联网资料" + (searchNote ? "（" + searchNote + "）" : "（未配置搜索密钥）") + "。请只依据确凿知识作答，并明确标注“未联网核验”。\n",
+    MODEL_SEARCH
+      ? "【联网要求】本次已开启你自己（模型）的服务端联网搜索：请先检索官方来源（研招网 yz.chsi.com.cn、目标院校研究生院/招生网官网），核实后再作答，并在 sources 中给出可直接点击的官方 URL。检索不到官方数据就写“未找到官方数据”，绝不编造。仍然只输出 JSON，不要输出额外说明。\n"
+      : evidence
+        ? "【联网检索到的资料】\n" + evidence + "\n"
+        : "【注意】本次未获得联网资料" + (searchNote ? "（" + searchNote + "）" : "（未配置搜索密钥）") + "。请只依据确凿知识作答，并明确标注“未联网核验”。\n",
     "【要求】",
     "1) 给出该校该专业" + year + "年复试线（总分、单科），并给官方来源 URL；查不到就明说不要编。",
     "2) 给 3 个可能结论，按可能性从高到低，各带 0-100 的概率与理由。",
@@ -145,14 +183,17 @@ exports.handler = async (event) => {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + LLM_KEY },
       signal: ctl.signal,
-      body: JSON.stringify({
-        model: MODEL,
-        temperature: 0.2,
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: user },
-        ],
-      }),
+      body: JSON.stringify(Object.assign(
+        {
+          model: MODEL,
+          temperature: 0.2,
+          messages: [
+            { role: "system", content: system },
+            { role: "user", content: user },
+          ],
+        },
+        MODEL_SEARCH ? { tools: [{ type: "deepseek_web_search", name: "deepseek_web_search" }] } : {}
+      )),
     });
     clearTimeout(t);
 
@@ -176,7 +217,7 @@ exports.handler = async (event) => {
     return {
       statusCode: 200,
       headers,
-      body: JSON.stringify({ ...parsed, _meta: { searched: !!evidence, model: MODEL, zone, searchNote } }),
+      body: JSON.stringify({ ...parsed, _meta: { searched: !!evidence || MODEL_SEARCH, model: MODEL, zone, searchProvider: SEARCH_PROVIDER, modelSearch: MODEL_SEARCH, searchNote } }),
     };
   } catch (e) {
     return {
