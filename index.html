@@ -1716,11 +1716,23 @@ window.KY = {
     const si = schoolInfo(q);
     /* 浏览模式：仅校名 → 全校专业；仅专业 → 开设院校；都未解析 → 相近推荐 */
     if (!q.discipline && si) { box.innerHTML = renderSchoolMajors(q, si); bindBrowse(); return; }
-    if (q.discipline && !si) { box.innerHTML = renderMajorSchools(q); bindBrowse(); return; }
-    if (!q.discipline && !si) { box.innerHTML = renderNoMatch(text); bindBrowse(); return; }
+    if (q.discipline && !si) { box.innerHTML = renderMajorSchools(q) + '<div id="official-block">' + renderOfficial(q) + '</div><div id="concl-block"></div><div class="panel"><div id="net-status" hidden style="font-size:13px;color:var(--text-dim)"></div></div>'; bindBrowse(); autoAI(q, null); return; }
+    if (!q.discipline && !si) {
+      /* 内置库未收录该院校：仍然给出标准面板骶架，交给联网 AI 回填真实结果 */
+      box.innerHTML =
+        '<div class="panel">' + renderQuerySummary(q, null, "builtin") +
+          '<div id="net-status" hidden style="margin-top:12px;font-size:13px;color:var(--text-dim)"></div>' +
+        "</div>" +
+        '<div id="official-block">' + renderOfficial(q) + "</div>" +
+        '<div id="concl-block"></div>' +
+        renderNoMatch(text);
+      bindBrowse();
+      autoAI(q, null);
+      return;
+    }
     const hits = localHits(q);
     let concl = buildConclusions(q);
-    if (!concl) { box.innerHTML = renderNoMatch(text); bindBrowse(); return; }
+    if (!concl) { box.innerHTML = '<div id="official-block">' + renderOfficial(q) + '</div><div id="concl-block"></div>' + renderNoMatch(text); bindBrowse(); autoAI(q, null); return; }
     concl = applyLocal(concl, hits, q);
     const src = hits.length ? "local" : "builtin";
 
@@ -1749,7 +1761,7 @@ window.KY = {
   }
 
   function buildPrompt(q, concl) {
-    const nl = concl.national;
+    const nl = (concl && concl.national) || { total: "—", s1: "—", s2: "—" };
     const si = schoolInfo(q);
     return [
       "你是严谨的考研数据研究助手。请针对以下查询，联网/基于你掌握的知识，整理出尽可能准确的历年分数线信息，并优先给出可信度最高的结论。",
