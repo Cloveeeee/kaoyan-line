@@ -78,6 +78,7 @@ exports.handler = async (event) => {
 
   // ---------- 1) 可选：联网搜索，拿到真实资料 ----------
   let evidence = "";
+  let searchNote = "";
   const SEARCH_KEY = process.env.SEARCH_API_KEY;
   if (SEARCH_KEY) {
     try {
@@ -85,12 +86,16 @@ exports.handler = async (event) => {
       const t = setTimeout(() => ctl.abort(), 12000);
       const r = await fetch("https://api.tavily.com/search", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          // Tavily 现行鉴权：Bearer 请求头；同时保留 body 里的 api_key 以兼容旧版
+          Authorization: "Bearer " + SEARCH_KEY,
+        },
         signal: ctl.signal,
         body: JSON.stringify({
           api_key: SEARCH_KEY,
           query: `${year}年 ${query} 硕士研究生 复试分数线 官网`,
-          search_depth: "advanced",
+          search_depth: "basic",
           max_results: 6,
           include_answer: true,
         }),
@@ -102,9 +107,12 @@ exports.handler = async (event) => {
           .map((x, i) => `[${i + 1}] ${x.title || ""}\n${x.url || ""}\n${(x.content || "").slice(0, 700)}`)
           .join("\n\n");
         evidence = (d.answer ? "搜索摘要：" + d.answer + "\n\n" : "") + items;
+      } else {
+        searchNote = "搜索接口返回 HTTP " + r.status;
       }
     } catch (e) {
-      evidence = ""; // 搜索失败不阻断，退化为"模型知识 + 明确声明"
+      // 搜索失败不阻断，但要留下痕迹，便于排查（不再静默）
+      searchNote = "搜索调用失败：" + (e && e.message ? e.message : String(e));
     }
   }
 
@@ -115,7 +123,7 @@ exports.handler = async (event) => {
     "",
     evidence
       ? "【联网检索到的资料】\n" + evidence + "\n"
-      : "【注意】本次未启用联网搜索。请只依据确凿知识作答，并明确标注“未联网核验”。\n",
+      : "【注意】本次未获得联网资料" + (searchNote ? "（" + searchNote + "）" : "（未配置搜索密钥）") + "。请只依据确凿知识作答，并明确标注“未联网核验”。\n",
     "【要求】",
     "1) 给出该校该专业" + year + "年复试线（总分、单科），并给官方来源 URL；查不到就明说不要编。",
     "2) 给 3 个可能结论，按可能性从高到低，各带 0-100 的概率与理由。",
@@ -132,7 +140,7 @@ exports.handler = async (event) => {
 
   try {
     const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 55000);
+    const t = setTimeout(() => ctl.abort(), 40000);
     const r = await fetch(BASE.replace(/\/+$/, "") + "/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + LLM_KEY },
@@ -168,7 +176,7 @@ exports.handler = async (event) => {
     return {
       statusCode: 200,
       headers,
-      body: JSON.stringify({ ...parsed, _meta: { searched: !!evidence, model: MODEL, zone } }),
+      body: JSON.stringify({ ...parsed, _meta: { searched: !!evidence, model: MODEL, zone, searchNote } }),
     };
   } catch (e) {
     return {
