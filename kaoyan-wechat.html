@@ -1715,8 +1715,8 @@ window.KY = {
     const box = $("results");
     const si = schoolInfo(q);
     /* 浏览模式：仅校名 → 全校专业；仅专业 → 开设院校；都未解析 → 相近推荐 */
-    if (!q.discipline && si) { box.innerHTML = renderSchoolMajors(q, si); bindBrowse(); return; }
-    if (q.discipline && !si) { box.innerHTML = renderMajorSchools(q) + '<div id="official-block">' + renderOfficial(q) + '</div><div id="concl-block"></div><div class="panel"><div id="net-status" hidden style="font-size:13px;color:var(--text-dim)"></div></div>'; bindBrowse(); autoAI(q, null); return; }
+    if (!q.discipline && si) { box.innerHTML = renderSchoolMajors(q, si) + '<div id="concl-block"></div><div class="panel"><div id="net-status" hidden style="font-size:13px;color:var(--text-dim)"></div></div>'; bindBrowse(); autoAI(q, null); return; }
+    if (q.discipline && !si) { box.innerHTML = renderMajorSchools(q) + '<div id="concl-block"></div><div class="panel"><div id="net-status" hidden style="font-size:13px;color:var(--text-dim)"></div></div>'; bindBrowse(); autoAI(q, null); return; }
     if (!q.discipline && !si) {
       /* 内置库未收录该院校：仍然给出标准面板骶架，交给联网 AI 回填真实结果 */
       box.innerHTML =
@@ -1908,16 +1908,20 @@ window.KY = {
     /* 2) 官方复试线 */
     const ob = $("official-block");
     if (ob && d.officialLine && d.officialLine.total) {
+      const realUrl = /^https?:\/\//i.test(String(d.officialLine.url || "")) ? String(d.officialLine.url) : "";
       ob.insertAdjacentHTML("afterbegin",
-        '<div class="panel"><h2 class="panel-title">✅ 官方复试线（联网核对）</h2>' +
+        '<div class="panel"><h2 class="panel-title">' +
+          (realUrl ? "✅ 官方复试线（联网核对）" : "📊 多方一致参考值（未获官方文件）") + "</h2>" +
         '<div class="link-row"><div><div class="lk-name">' + esc(d.school || "") + " " + esc(d.major || "") + "（" + esc(d.year || "") + "）</div>" +
         '<div class="lk-meta">总分 ' + esc(d.officialLine.total) + (d.officialLine.s1 ? " · 单科 " + esc(d.officialLine.s1) + "/" + esc(d.officialLine.s2) : "") + "</div></div>" +
-        (d.officialLine.url ? '<a class="btn btn-sm btn-out" href="' + esc(d.officialLine.url) + '" target="_blank" rel="noopener noreferrer">官网公告 ↗</a>' : "") +
-        "</div></div>");
+        (realUrl ? '<a class="btn btn-sm btn-out" href="' + esc(realUrl) + '" target="_blank" rel="noopener noreferrer">官网公告 ↗</a>' : "") +
+        "</div>" +
+        (realUrl ? "" : '<p class="panel-sub" style="margin:10px 0 0">未检索到院校官网可直接打开的公告页，上值为多个公开来源相互一致的记录，仅供参考，请以院校研究生院官网为准。</p>') +
+        "</div>");
       recordSilently({
         school: d.school || "", major: d.major || "", year: Number(d.year) || 0,
         total: toNum(d.officialLine.total), s1: toNum(d.officialLine.s1), s2: toNum(d.officialLine.s2),
-        source: "研究生院官网", url: d.officialLine.url || "", note: "联网核对自动记录",
+        source: realUrl ? "研究生院官网" : "多方一致参考值", url: realUrl, note: "联网核对自动记录",
         discipline: (function () { const dd = findDiscipline((d.school || "") + " " + (d.major || "")); return dd ? dd.name : ""; })()
       });
     }
