@@ -5,11 +5,15 @@
 //        Netlify 环境变量里（同学看不到、盗不走）。
 //
 //  需要配置的环境变量（Netlify 后台 → Site settings → Environment variables）
-//    LLM_API_KEY    必填  大模型密钥（DeepSeek / 智谱 / 通义 / OpenAI 兼容均可）
-//    LLM_BASE_URL   可选  默认 https://api.deepseek.com/v1
-//    LLM_MODEL      可选  默认 deepseek-chat
-//    SEARCH_PROVIDER 可选 联网方式：deepseek（推荐，模型自带联网，不用额外密钥）/ tavily / bocha
+//    LLM_API_KEY     必填  大模型密钥（DeepSeek / 智谱 / 通义 / OpenAI 兼容均可）
+//    LLM_BASE_URL    可选  默认 https://api.deepseek.com/v1
+//    LLM_MODEL       可选  默认 deepseek-chat
+//    SEARCH_PROVIDER 可选  联网方式：deepseek（推荐，模型自带联网，不用额外密钥）/ tavily / bocha
 //    SEARCH_API_KEY  可选  仅 tavily / bocha 需要；deepseek 模式不用填
+//
+//  稳定性设计：模型调用若失败（网络抖动、限流、或输出不是合法 JSON），
+//              会自动重试一次（第二次附带"必须只输出 JSON"的强约束），
+//              避免偶发失败直接顶到页面上。
 //
 //  返回结构（与前端页面约定一致）：
 //    { school, major, year, officialLine:{total,s1,s2,url},
@@ -177,54 +181,91 @@ exports.handler = async (event) => {
     '"sources":[{"name":"","url":"","year":' + year + ',"authority":"高"}],"disagreements":""}',
   ].join("\n");
 
-  try {
+  // ---------- 3) 调用大模型（失败自动重试一次） ----------
+  const callModel = async (extraNudge) => {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 40000);
-    const r = await fetch(BASE.replace(/\/+$/, "") + "/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + LLM_KEY },
-      signal: ctl.signal,
-      body: JSON.stringify(Object.assign(
-        {
-          model: MODEL,
-          temperature: 0.2,
-          messages: [
-            { role: "system", content: system },
-            { role: "user", content: user },
-          ],
-        },
-        MODEL_SEARCH ? { tools: [{ type: "deepseek_web_search", name: "deepseek_web_search" }] } : {}
-      )),
-    });
-    clearTimeout(t);
+    let r;
+    try {
+      r = await fetch(BASE.replace(/\/+$/, "") + "/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + LLM_KEY },
+        signal: ctl.signal,
+        body: JSON.stringify(Object.assign(
+          {
+            model: MODEL,
+            temperature: 0.2,
+            messages: [
+              { role: "system", content: system },
+              { role: "user", content: user + (extraNudge ? "\n\n【重要】" + extraNudge : "") },
+            ],
+          },
+          MODEL_SEARCH ? { tools: [{ type: "deepseek_web_search", name: "deepseek_web_search" }] } : {}
+        )),
+      });
+    } finally {
+      clearTimeout(t);
+    }
 
     if (!r.ok) {
-      return { statusCode: 502, headers, body: JSON.stringify({ error: "模型接口返回 " + r.status }) };
+      let body = "";
+      try { body = (await r.text()).slice(0, 140); } catch (e) { body = ""; }
+      throw new Error("模型接口返回 " + r.status + (body ? "：" + body : ""));
     }
     const d = await r.json();
     const content =
       d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
-    if (!content) {
-      return { statusCode: 502, headers, body: JSON.stringify({ error: "模型返回为空" }) };
-    }
+    if (!content) throw new Error("模型返回为空");
 
     // 剥离 ```json 包裹，取最外层 { ... }
     const s0 = String(content).trim().replace(/^```(json)?/i, "").replace(/```$/, "").trim();
     const a = s0.indexOf("{");
     const b = s0.lastIndexOf("}");
     const jsonText = a > -1 && b > a ? s0.slice(a, b + 1) : s0;
-    const parsed = JSON.parse(jsonText);
+    const parsed = JSON.parse(jsonText);               // 非法 JSON 会抛出 → 触发重试
+    if (!parsed || typeof parsed !== "object") throw new Error("模型输出不是 JSON 对象");
+    return parsed;
+  };
 
-    return {
-      statusCode: 200,
-      headers,
-      body: JSON.stringify({ ...parsed, _meta: { searched: !!evidence || MODEL_SEARCH, model: MODEL, zone, searchProvider: SEARCH_PROVIDER, modelSearch: MODEL_SEARCH, searchNote } }),
-    };
-  } catch (e) {
+  let parsed = null;
+  let attempts = 0;
+  let lastErr = null;
+  for (let i = 1; i <= 2; i++) {
+    attempts = i;
+    try {
+      parsed = await callModel(
+        i === 1 ? "" : "上一次输出不是合法 JSON。请严格只输出一个 JSON 对象，不要任何解释文字、不要 Markdown 代码块。"
+      );
+      break;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+
+  if (!parsed) {
     return {
       statusCode: 502,
       headers,
-      body: JSON.stringify({ error: "调用失败：" + (e && e.message ? e.message : String(e)) }),
+      body: JSON.stringify({
+        error: "调用失败（已重试）：" + (lastErr && lastErr.message ? lastErr.message : String(lastErr)),
+      }),
     };
   }
+
+  return {
+    statusCode: 200,
+    headers,
+    body: JSON.stringify({
+      ...parsed,
+      _meta: {
+        searched: !!evidence || MODEL_SEARCH,
+        model: MODEL,
+        zone,
+        searchProvider: SEARCH_PROVIDER,
+        modelSearch: MODEL_SEARCH,
+        searchNote,
+        attempts,
+      },
+    }),
+  };
 };

@@ -1939,8 +1939,8 @@ window.KY = {
 
     /* 路径一：站点自带的 Serverless 代理（分享链接后人人可用，无需各人配置 key） */
     if (!cfg.baseUrl || !cfg.apiKey) {
-      if (st) { st.hidden = false; st.innerHTML = "◌ 正在联网核对官方分数线…（约需 15–30 秒，请稍候）"; }
-      try {
+      if (st) { st.hidden = false; st.innerHTML = "◌ 正在联网核对官方分数线…（通常 10 秒左右，请稍候）"; }
+      const askServer = async () => {
         const pr = await fetch("/.netlify/functions/kaoyan-search", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1949,18 +1949,30 @@ window.KY = {
             discipline: q.discipline ? q.discipline.name : "", tier: q.tier
           })
         });
-        if (pr.ok) {
-          const pd = await pr.json();
-          if (seq === aiSeq && pd && (pd.conclusions || pd.officialLine)) {
-            applyAI(pd);
-            if (st) { st.hidden = false; st.innerHTML = "✅ 已联网核对完成：第 1 栏已补入官方复试线，第 3 栏已补入官方链接与来源。"; }
-            return;
+        let data = null;
+        try { data = await pr.json(); } catch (e) { data = null; }
+        if (!pr.ok || !data || !(data.conclusions || data.officialLine)) {
+          throw new Error((data && data.error) ? data.error : ("HTTP " + pr.status));
+        }
+        return data;
+      };
+      let reason = "";
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const pd = await askServer();
+          if (seq !== aiSeq) return;                 // 已有更新的搜索，丢弃过期结果
+          applyAI(pd);
+          if (st) { st.hidden = false; st.innerHTML = "✅ 已联网核对完成：第 1 栏已补入官方复试线，第 3 栏已补入官方链接与来源。"; }
+          return;
+        } catch (e) {
+          reason = e && e.message ? e.message : String(e);
+          if (attempt === 1 && seq === aiSeq) {
+            if (st) { st.innerHTML = "◌ 第一次联网核对未成功，正在自动重试…"; }
+            await new Promise((r) => setTimeout(r, 1200));
           }
         }
-        if (seq === aiSeq && st) { st.innerHTML = "⚠️ 联网核对未完成，已显示内置参考值（可稍后重试）。"; }
-      } catch (e) {
-        if (seq === aiSeq && st) { st.innerHTML = "⚠️ 联网核对未完成，已显示内置参考值。"; }
       }
+      if (seq === aiSeq && st) { st.innerHTML = "⚠️ 联网核对未完成，已显示内置参考值。原因：" + esc(String(reason).slice(0, 120)); }
       return;
     }
 
