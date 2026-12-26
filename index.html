@@ -463,6 +463,71 @@ details p { color: var(--text-dim); font-size: 15.5px; }
 }
 @media (max-width: 680px) { .net-status { font-size: 14.5px; padding: 12px 14px; } }
 
+/* ============================================================
+   V3 · 质感与克制动效（藏青 x 青瓷 x 香槟金）
+   ============================================================ */
+:root{
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --dur:.5s;
+  --sheen:linear-gradient(115deg,transparent 0%,rgba(255,255,255,.6) 45%,transparent 72%);
+  --shadow-lg:0 2px 4px rgba(14,22,34,.05),0 40px 80px -42px rgba(14,22,34,.38);
+}
+/* 细斜纹底纹：大面积留白不再"发平" */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:repeating-linear-gradient(135deg,rgba(29,78,121,.04) 0 1px,transparent 1px 8px);
+  opacity:.5;
+}
+.wrap{position:relative;z-index:1}
+/* 顶部细线缓慢流动 */
+body::before{background-size:220% 100%;animation:lineDrift 20s linear infinite}
+@keyframes lineDrift{from{background-position:0% 0}to{background-position:200% 0}}
+/* 卡片入场（backwards，动画结束后不霸占 transform，悬停抬升仍可用） */
+.panel,.bcard{animation:rise var(--dur) var(--ease) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.panel{overflow:hidden;transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.panel:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:#cfd8e6}
+/* 悬停掠过光泽 */
+.panel::after{
+  content:"";position:absolute;top:-20%;left:-55%;width:38%;height:140%;
+  background:var(--sheen);transform:skewX(-14deg);opacity:0;pointer-events:none;
+}
+.panel:hover::after{animation:sheen 1.05s var(--ease)}
+@keyframes sheen{0%{opacity:0;left:-55%}35%{opacity:.55}100%{opacity:0;left:120%}}
+/* 标题竖条生长 */
+.panel-title::before{animation:barGrow calc(var(--dur) + .1s) var(--ease) backwards}
+@keyframes barGrow{from{transform:scaleY(.15);opacity:.15}to{transform:scaleY(1);opacity:1}}
+/* 主按钮光泽 */
+.btn-primary{position:relative;overflow:hidden}
+.btn-primary::after{content:"";position:absolute;inset:0;background:var(--sheen);transform:translateX(-130%)}
+.btn-primary:hover::after{animation:sweep .85s var(--ease)}
+@keyframes sweep{to{transform:translateX(130%)}}
+/* 柱状图生长 */
+.chart .bar-fill{transform-origin:bottom;animation:growBar .7s var(--ease) backwards}
+@keyframes growBar{from{transform:scaleY(.05);opacity:.65}to{transform:scaleY(1);opacity:1}}
+/* 环形图轻微呼吸 */
+.ring{animation:ringGlow 3.8s ease-in-out infinite}
+@keyframes ringGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(29,78,121,0))}50%{filter:drop-shadow(0 6px 16px rgba(29,78,121,.18))}}
+/* 表头毛玻璃 */
+th{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* 搜索框聚焦光晕 */
+#q:focus{box-shadow:0 0 0 5px rgba(29,78,121,.10),0 12px 30px -20px rgba(29,78,121,.55)}
+/* 纯 CSS 加载环（替代  字符图标） */
+.spin-ring{
+  display:inline-block;width:15px;height:15px;border-radius:50%;
+  border:2px solid rgba(29,78,121,.22);border-top-color:var(--accent);
+  animation:spin .85s linear infinite;vertical-align:-2px;margin-right:8px;
+}
+/* 纯 CSS 放大镜（替代  字符图标） */
+.search-icon{width:15px;height:15px;border:2px solid var(--text-dim2);border-radius:50%;font-size:0}
+.search-icon::after{
+  content:"";position:absolute;right:-3px;bottom:-4px;width:2px;height:7px;
+  background:var(--text-dim2);border-radius:2px;transform:rotate(-45deg);
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+
 </style>
   <style>
 /* ============================================================
@@ -616,11 +681,11 @@ details p { color: var(--text-dim); font-size: 15.5px; }
           <p class="tagline">按院校浏览全部专业 · 按专业查看开设院校 · 历年分数线与多说法可信度排序</p>
         </div>
         <div class="header-actions">
-          <button class="btn btn-ghost" id="btn-settings">⚙️ 设置</button>
+          <button class="btn btn-ghost" id="btn-settings">设置</button>
         </div>
       </div>
       <p class="disclaimer">
-        ⚠️ 本页内置数据为公开资料整理的<b>参考值</b>，“真实可能性百分比”为启发式可信度评分（非官方概率）。最终请以
+        本页内置数据为公开资料整理的<b>参考值</b>，“真实可能性百分比”为启发式可信度评分（非官方概率）。最终请以
         <b>中国研究生招生信息网（yz.chsi.com.cn）</b> 及报考院校研究生院官网公布文件为准。
       </p>
     </header>
@@ -629,7 +694,7 @@ details p { color: var(--text-dim); font-size: 15.5px; }
       <section class="search-panel" aria-label="搜索">
         <div class="search-row">
           <div class="search-input-wrap">
-            <span class="search-icon" aria-hidden="true">🔍</span>
+            <span class="search-icon" aria-hidden="true"></span>
             <input id="q" type="search" autocomplete="off"
                    placeholder="输入关键词，例如：复旦大学 计算机科学与技术 / 北京大学 金融学 / 四川大学 会计专硕"
                    aria-label="搜索学校或专业">
@@ -659,13 +724,13 @@ details p { color: var(--text-dim); font-size: 15.5px; }
     </main>
 
     <footer class="site-footer">
-      仅供考研学子参考 · 数据以官方发布为准 · 祝你一战上岸 🎓
+      仅供考研学子参考 · 数据以官方发布为准 · 祝你一战上岸 
     </footer>
   </div>
 
   <dialog id="dlg">
     <div class="dlg-head">
-      <h2>⚙️ 接入大模型 API（可选）</h2>
+      <h2>接入大模型 API（可选）</h2>
     </div>
     <div class="dlg-body">
       <p class="hint">填写 OpenAI 兼容接口即可让页面调用大模型联网整理真实分数线。密钥仅保存在本机浏览器（localStorage），不会上传到任何服务器。</p>
@@ -682,7 +747,7 @@ details p { color: var(--text-dim); font-size: 15.5px; }
         <label for="api-model">模型名称</label>
         <input id="api-model" type="text" placeholder="gpt-4o-mini / deepseek-chat ...">
       </div>
-      <p class="hint">⚠️ 浏览器直连第三方接口可能受 CORS 限制；若调用失败，页面会自动回退到内置参考数据，不影响正常使用。</p>
+      <p class="hint">浏览器直连第三方接口可能受 CORS 限制；若调用失败，页面会自动回退到内置参考数据，不影响正常使用。</p>
     </div>
     <div class="dlg-foot">
       <button class="btn" id="btn-clear">清除</button>
@@ -1127,7 +1192,7 @@ window.KY = {
 "北京印刷学院":{id:"367891",city:"北京",dept:"北京市",tags:[],site:"https://gs.bigc.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "北京建筑大学":{id:"367892",city:"北京",dept:"北京市",tags:[],site:"https://yjsy.bucea.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "北京石油化工学院":{id:"302960377",city:"北京",dept:"北京市",tags:[],site:"https://www.bipt.edu.cn/pub/graduate/",siteKind:"YJS",siteSrc:"bing+verify"},
-"北京电子科技学院":{id:"302960684",city:"北京",dept:"中央办公厅",tags:[]},
+"北京电子科技学院":{id:"302960684",city:"北京",dept:"中央办公厅",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-302960684.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国农业大学":{id:"367893",city:"北京",dept:"教育部",tags:["双一流","研究生院","自划线"]},
 "北京农学院":{id:"367894",city:"北京",dept:"北京市",tags:[],site:"https://yz.bua.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "北京林业大学":{id:"367895",city:"北京",dept:"教育部",tags:["双一流","研究生院"],site:"http://graduate.bjfu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1151,17 +1216,17 @@ window.KY = {
 "北京体育大学":{id:"367872",city:"北京",dept:"国家体育总局",tags:["双一流"],site:"https://grs.bsu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "中央音乐学院":{id:"367873",city:"北京",dept:"教育部",tags:["双一流"],site:"https://www.ccom.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中国音乐学院":{id:"367874",city:"北京",dept:"北京市",tags:["双一流"],site:"https://yjsy.ccmusic.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"中央美术学院":{id:"367875",city:"北京",dept:"教育部",tags:["双一流"]},
+"中央美术学院":{id:"367875",city:"北京",dept:"教育部",tags:["双一流"],site:"http://portal.cafa.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中央戏剧学院":{id:"367858",city:"北京",dept:"教育部",tags:["双一流"],site:"http://www.chntheatre.edu.cn/cn/recruit/shuoshi.html",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中国戏曲学院":{id:"367915",city:"北京",dept:"北京市",tags:[],site:"https://www.nacta.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "北京电影学院":{id:"367924",city:"北京",dept:"北京市",tags:[]},
-"北京舞蹈学院":{id:"367919",city:"北京",dept:"北京市",tags:[]},
+"北京舞蹈学院":{id:"367919",city:"北京",dept:"北京市",tags:[],site:"https://yjs.bda.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中央民族大学":{id:"367920",city:"北京",dept:"国家民族事务委员会",tags:["双一流"]},
 "中国政法大学":{id:"367921",city:"北京",dept:"教育部",tags:["双一流"]},
 "华北电力大学":{id:"367935",city:"北京",dept:"教育部",tags:["双一流"],site:"https://yjsy.ncepu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "中华女子学院":{id:"499721515",city:"北京",dept:"中华全国妇女联合会",tags:[],site:"https://www.cwu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "北京信息科技大学":{id:"367922",city:"北京",dept:"北京市",tags:[],site:"https://yanjiusheng.bistu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"中国矿业大学(北京)":{id:"367923",city:"北京",dept:"教育部",tags:["双一流","研究生院"]},
+"中国矿业大学(北京)":{id:"367923",city:"北京",dept:"教育部",tags:["双一流","研究生院"],site:"https://yjs.cumtb.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国石油大学(北京)":{id:"367916",city:"北京",dept:"教育部",tags:["双一流","研究生院"],site:"https://grs.cup.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国地质大学(北京)":{id:"367925",city:"北京",dept:"教育部",tags:["双一流","研究生院"],site:"https://graduate.cug.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "北京联合大学":{id:"679184",city:"北京",dept:"北京市",tags:[],site:"https://www.buu.edu.cn/col/col38410/index.html",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1170,101 +1235,101 @@ window.KY = {
 "中国劳动关系学院":{id:"499721412",city:"北京",dept:"中华全国总工会",tags:[],site:"https://www.culr.edu.cn/zsjy/index.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国科学院大学":{id:"367929",city:"北京",dept:"中国科学院",tags:["双一流","研究生院"],site:"https://www.ucas.edu.cn/tz/index.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中国社会科学院大学":{id:"367930",city:"北京",dept:"中国社会科学院",tags:[],site:"https://yz.ucass.edu.cn/Default.aspx",siteKind:"YJS",siteSrc:"bing+verify"},
-"中共中央党校(国家行政学院)":{id:"367928",city:"北京",dept:"中央党校",tags:[]},
+"中共中央党校(国家行政学院)":{id:"367928",city:"北京",dept:"中央党校",tags:[],site:"https://zgjssw.jschina.com.cn/gzjj/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "北京国家会计学院":{id:"219704506",city:"北京",dept:"财政部",tags:[],site:"https://www.nai.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"中国科学技术信息研究所":{id:"367931",city:"北京",dept:"科学技术部",tags:[]},
-"中国财政科学研究院":{id:"367933",city:"北京",dept:"财政部",tags:[]},
-"商务部国际贸易经济合作研究院":{id:"367918",city:"北京",dept:"商务部",tags:[]},
-"中国农业科学院":{id:"367905",city:"北京",dept:"农业农村部",tags:[]},
-"中国兽医药品监察所":{id:"367898",city:"北京",dept:"农业农村部",tags:[]},
+"中国科学技术信息研究所":{id:"367931",city:"北京",dept:"科学技术部",tags:[],site:"https://journals.istic.ac.cn/cn/default.aspx",siteKind:"MAIN",siteSrc:"bing+verify"},
+"中国财政科学研究院":{id:"367933",city:"北京",dept:"财政部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367933,categoryId-445920.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"商务部国际贸易经济合作研究院":{id:"367918",city:"北京",dept:"商务部",tags:[],site:"https://www.mofcom.gov.cn/index.html",siteKind:"MAIN",siteSrc:"bing+verify"},
+"中国农业科学院":{id:"367905",city:"北京",dept:"农业农村部",tags:[],site:"http://gradsch1.cau.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国兽医药品监察所":{id:"367898",city:"北京",dept:"农业农村部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367898.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国林业科学研究院":{id:"367899",city:"北京",dept:"国家林业和草原局",tags:[]},
-"中国水利水电科学研究院":{id:"367900",city:"北京",dept:"水利部",tags:[]},
+"中国水利水电科学研究院":{id:"367900",city:"北京",dept:"水利部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367900.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国电力科学研究院":{id:"367901",city:"北京",dept:"国家电网公司",tags:[]},
 "中国建筑科学研究院":{id:"367902",city:"北京",dept:"北京市",tags:[]},
 "中国城市规划设计研究院":{id:"367903",city:"北京",dept:"住房和城乡建设部",tags:[]},
 "中国建筑设计研究院":{id:"367904",city:"北京",dept:"北京市",tags:[]},
 "中国环境科学研究院":{id:"367907",city:"北京",dept:"生态环境部",tags:[]},
-"中国地质科学院":{id:"367906",city:"北京",dept:"自然资源部",tags:[]},
-"钢铁研究总院":{id:"367917",city:"北京",dept:"北京市",tags:[]},
+"中国地质科学院":{id:"367906",city:"北京",dept:"自然资源部",tags:[],site:"https://graduate.cugb.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
+"钢铁研究总院":{id:"367917",city:"北京",dept:"北京市",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367917.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中冶集团建筑研究总院":{id:"367908",city:"北京",dept:"北京市",tags:[]},
-"冶金自动化研究院":{id:"367909",city:"北京",dept:"北京市",tags:[]},
-"机械科学研究总院":{id:"367910",city:"北京",dept:"机械科学研究院",tags:[]},
-"机械科学研究总院(北京机械工业自动化研究所)":{id:"367911",city:"北京",dept:"机械科学研究院",tags:[]},
-"机械科学研究总院(北京机电研究所)":{id:"367912",city:"北京",dept:"机械科学研究院",tags:[]},
+"冶金自动化研究院":{id:"367909",city:"北京",dept:"北京市",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367909.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"机械科学研究总院":{id:"367910",city:"北京",dept:"机械科学研究院",tags:[],site:"https://yz.chsi.com.cn/sch/tjzc--method-viewPub,infoId-3412775064,categoryId-670676,schId-367910,mindex-11.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"机械科学研究总院(北京机械工业自动化研究所)":{id:"367911",city:"北京",dept:"机械科学研究院",tags:[],site:"https://yz.chsi.com.cn/sch/tjzc--method-viewPub,infoId-3412775064,categoryId-670676,schId-367910,mindex-11.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"机械科学研究总院(北京机电研究所)":{id:"367912",city:"北京",dept:"机械科学研究院",tags:[],site:"https://yz.chsi.com.cn/sch/tjzc--method-viewPub,infoId-3412775064,categoryId-670676,schId-367910,mindex-11.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国农业机械化科学研究院":{id:"367913",city:"北京",dept:"北京市",tags:[]},
 "中国原子能科学研究院":{id:"367850",city:"北京",dept:"工业与信息化部",tags:[]},
 "核工业第二研究设计院":{id:"367914",city:"北京",dept:"工业与信息化部",tags:[]},
-"核工业北京地质研究院":{id:"367857",city:"北京",dept:"工业与信息化部",tags:[]},
-"核工业北京化工冶金研究院":{id:"367869",city:"北京",dept:"工业与信息化部",tags:[]},
-"中国工程物理研究院":{id:"367848",city:"北京",dept:"中国工程物理研究院",tags:[]},
-"中国航空研究院":{id:"679452",city:"北京",dept:"工业与信息化部",tags:[]},
-"中国航空研究院(北京航空精密机械研究所)":{id:"367798",city:"北京",dept:"工业与信息化部",tags:[]},
-"中国航空研究院(北京航空材料研究院)":{id:"367799",city:"北京",dept:"工业与信息化部",tags:[]},
-"中国航空研究院(625所)":{id:"367800",city:"北京",dept:"工业与信息化部",tags:[]},
+"核工业北京地质研究院":{id:"367857",city:"北京",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367857.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"核工业北京化工冶金研究院":{id:"367869",city:"北京",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367869.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国工程物理研究院":{id:"367848",city:"北京",dept:"中国工程物理研究院",tags:[],site:"https://gscaep.ac.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国航空研究院":{id:"679452",city:"北京",dept:"工业与信息化部",tags:[],site:"https://www.cae.ac.cn/sycd/yjsy/",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国航空研究院(北京航空精密机械研究所)":{id:"367798",city:"北京",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679452.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国航空研究院(北京航空材料研究院)":{id:"367799",city:"北京",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679452.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国航空研究院(625所)":{id:"367800",city:"北京",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679452.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国航空工业规划设计研究院":{id:"367801",city:"北京",dept:"工业与信息化部",tags:[]},
-"中国航空研究院(北京长城计量测试技术研究所)":{id:"367795",city:"北京",dept:"工业与信息化部",tags:[]},
+"中国航空研究院(北京长城计量测试技术研究所)":{id:"367795",city:"北京",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679452.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国电子科技集团有限公司研究生院":{id:"683178",city:"北京",dept:"中国电子科技集团公司",tags:["研究生院"]},
-"华北计算机系统工程研究所":{id:"367805",city:"北京",dept:"工业与信息化部",tags:[]},
-"中国兵器科学研究院":{id:"3274440427",city:"北京",dept:"工业与信息化部",tags:[]},
+"华北计算机系统工程研究所":{id:"367805",city:"北京",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367805.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国兵器科学研究院":{id:"3274440427",city:"北京",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-3274440427.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国兵器科学研究院(中国北方车辆研究所)":{id:"367809",city:"北京",dept:"工业与信息化部",tags:[]},
-"中国运载火箭技术研究院":{id:"367811",city:"北京",dept:"工业与信息化部",tags:[]},
+"中国运载火箭技术研究院":{id:"367811",city:"北京",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367811.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国航天科工集团第二研究院":{id:"367812",city:"北京",dept:"工业与信息化部",tags:[]},
 "中国航天科工集团第二研究院(710所)":{id:"367813",city:"北京",dept:"工业与信息化部",tags:[]},
 "中国航天科工集团第三研究院":{id:"367814",city:"北京",dept:"工业与信息化部",tags:[]},
-"中国空间技术研究院":{id:"367815",city:"北京",dept:"工业与信息化部",tags:[]},
+"中国空间技术研究院":{id:"367815",city:"北京",dept:"工业与信息化部",tags:[],site:"http://csu.cas.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中国航天空气动力技术研究院":{id:"367807",city:"北京",dept:"工业与信息化部",tags:[]},
-"煤炭科学研究总院":{id:"788359951",city:"北京",dept:"煤炭科学研究总院",tags:[]},
+"煤炭科学研究总院":{id:"788359951",city:"北京",dept:"煤炭科学研究总院",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-788359951.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "石油勘探开发科学研究院":{id:"367781",city:"北京",dept:"中国石油天然气集团公司",tags:[]},
 "北京化工研究院":{id:"367782",city:"北京",dept:"中国石油化工集团有限公司",tags:[]},
 "北京橡胶工业研究设计院":{id:"367783",city:"北京",dept:"北京市",tags:[]},
-"北京市科学技术研究院资源环境研究所":{id:"367784",city:"北京",dept:"北京市",tags:[]},
+"北京市科学技术研究院资源环境研究所":{id:"367784",city:"北京",dept:"北京市",tags:[],site:"https://www.beijing.gov.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中国食品发酵工业研究院":{id:"367785",city:"北京",dept:"北京市",tags:[]},
 "中国制浆造纸研究院":{id:"367780",city:"北京",dept:"北京市",tags:[]},
-"中国铁道科学研究院":{id:"367787",city:"北京",dept:"中国铁路总公司",tags:[]},
-"交通运输部公路科学研究所":{id:"367788",city:"北京",dept:"交通运输部",tags:[]},
-"电信科学技术研究院":{id:"367789",city:"北京",dept:"工业与信息化部",tags:[]},
-"中国艺术研究院":{id:"367790",city:"北京",dept:"文化和旅游部",tags:[]},
+"中国铁道科学研究院":{id:"367787",city:"北京",dept:"中国铁路总公司",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367787.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"交通运输部公路科学研究所":{id:"367788",city:"北京",dept:"交通运输部",tags:[],site:"https://www.motcats.ac.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
+"电信科学技术研究院":{id:"367789",city:"北京",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367789.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国艺术研究院":{id:"367790",city:"北京",dept:"文化和旅游部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367790.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国电影艺术研究中心":{id:"679519",city:"北京",dept:"中宣部",tags:[]},
-"中国疾病预防控制中心":{id:"367796",city:"北京",dept:"国家卫生健康委员会",tags:[]},
-"中国中医科学院":{id:"367792",city:"北京",dept:"国家中医药管理局",tags:[]},
+"中国疾病预防控制中心":{id:"367796",city:"北京",dept:"国家卫生健康委员会",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367796.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国中医科学院":{id:"367792",city:"北京",dept:"国家中医药管理局",tags:[],site:"https://www.yjstcm.ac.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国药品检定研究院":{id:"367779",city:"北京",dept:"国家市场监督管理总局",tags:[]},
 "北京生物制品研究所":{id:"367793",city:"北京",dept:"中国医药集团总公司",tags:[]},
-"中日友好临床医学研究所":{id:"367816",city:"北京",dept:"国家卫生健康委员会",tags:[]},
+"中日友好临床医学研究所":{id:"367816",city:"北京",dept:"国家卫生健康委员会",tags:[],site:"https://www.zryhyy.com.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "国家老年医学中心":{id:"367847",city:"北京",dept:"国家卫生健康委员会",tags:[]},
 "国家体育总局体育科学研究所":{id:"2107934856",city:"北京",dept:"国家体育总局",tags:[]},
 "中国建筑材料科学研究总院":{id:"367838",city:"北京",dept:"北京市",tags:[]},
-"中国气象科学研究院":{id:"367839",city:"北京",dept:"中国气象局",tags:[]},
+"中国气象科学研究院":{id:"367839",city:"北京",dept:"中国气象局",tags:[],site:"https://www.stats.gov.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "国家海洋环境预报中心":{id:"367840",city:"北京",dept:"自然资源部",tags:[]},
 "中国地震局地球物理研究所":{id:"367841",city:"北京",dept:"中国地震局",tags:[]},
 "中国地震局地质研究所":{id:"367842",city:"北京",dept:"中国地震局",tags:[]},
 "中国地震局地震预测研究所":{id:"367843",city:"北京",dept:"中国地震局",tags:[]},
-"应急管理部国家自然灾害防治研究院":{id:"367844",city:"北京",dept:"应急管理部",tags:[]},
-"中国计量科学研究院":{id:"367856",city:"北京",dept:"国家市场监督管理总局",tags:[]},
+"应急管理部国家自然灾害防治研究院":{id:"367844",city:"北京",dept:"应急管理部",tags:[],site:"https://www.ninhm.ac.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
+"中国计量科学研究院":{id:"367856",city:"北京",dept:"国家市场监督管理总局",tags:[],site:"https://www.nim.ac.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中国测绘科学研究院":{id:"367846",city:"北京",dept:"自然资源部",tags:[]},
 "中国舰船研究院":{id:"50084393",city:"北京",dept:"工业与信息化部",tags:[]},
-"石油化工科学研究院":{id:"367837",city:"北京",dept:"中国石油化工集团有限公司",tags:[]},
+"石油化工科学研究院":{id:"367837",city:"北京",dept:"中国石油化工集团有限公司",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367837.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "北京矿冶研究总院":{id:"367818",city:"北京",dept:"北京市",tags:[]},
-"北京有色金属研究总院":{id:"367849",city:"北京",dept:"北京市",tags:[]},
-"北京市科学技术研究院城市安全与环境科学研究所":{id:"367803",city:"北京",dept:"北京市",tags:[]},
+"北京有色金属研究总院":{id:"367849",city:"北京",dept:"北京市",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367849.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"北京市科学技术研究院城市安全与环境科学研究所":{id:"367803",city:"北京",dept:"北京市",tags:[],site:"https://www.beijing.gov.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "北京市生态环境保护科学研究院":{id:"367851",city:"北京",dept:"北京市",tags:[]},
 "北京市心肺血管疾病研究所":{id:"367852",city:"北京",dept:"北京市",tags:[]},
 "北京市市政工程研究院":{id:"367853",city:"北京",dept:"北京市",tags:[]},
 "北京市结核病胸部肿瘤研究所":{id:"367854",city:"北京",dept:"北京市",tags:[]},
-"北京市创伤骨科研究所":{id:"367855",city:"北京",dept:"北京市",tags:[]},
-"首都儿科研究所":{id:"367825",city:"北京",dept:"北京市",tags:[]},
-"中共北京市委党校":{id:"367845",city:"北京",dept:"北京市",tags:[]},
-"长江商学院":{id:"1719522069",city:"北京",dept:"北京市",tags:[]},
-"中央社会主义学院":{id:"3092428604",city:"北京",dept:"中央统战部",tags:[]},
+"北京市创伤骨科研究所":{id:"367855",city:"北京",dept:"北京市",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367855.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"首都儿科研究所":{id:"367825",city:"北京",dept:"北京市",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367825.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中共北京市委党校":{id:"367845",city:"北京",dept:"北京市",tags:[],site:"https://www.bjnews.com.cn/detail/1796741333129911.html",siteKind:"MAIN",siteSrc:"bing+verify"},
+"长江商学院":{id:"1719522069",city:"北京",dept:"北京市",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-1719522069.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中央社会主义学院":{id:"3092428604",city:"北京",dept:"中央统战部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-3092428604.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "国防大学":{id:"367819",city:"北京",dept:"解放军",tags:[],site:"https://aoc.ouc.edu.cn/2017/0820/c9826a69042/pagem.psp",siteKind:"MAIN",siteSrc:"bing+verify"},
-"陆军航空兵学院":{id:"688910089",city:"北京",dept:"解放军",tags:[]},
-"陆军防化学院":{id:"367820",city:"北京",dept:"解放军",tags:[]},
-"空军指挥学院":{id:"367826",city:"北京",dept:"解放军",tags:[]},
+"陆军航空兵学院":{id:"688910089",city:"北京",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-688910089,categoryId-688910096.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"陆军防化学院":{id:"367820",city:"北京",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367820.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"空军指挥学院":{id:"367826",city:"北京",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367826.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "军事航天部队航天工程大学":{id:"367824",city:"北京",dept:"解放军",tags:[]},
-"军事科学院":{id:"367817",city:"北京",dept:"解放军",tags:[]},
-"解放军医学院":{id:"367823",city:"北京",dept:"解放军",tags:[]},
+"军事科学院":{id:"367817",city:"北京",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367817.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"解放军医学院":{id:"367823",city:"北京",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367823.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "南开大学":{id:"367949",city:"天津",dept:"教育部",tags:["双一流","研究生院","自划线"]},
 "天津大学":{id:"367959",city:"天津",dept:"教育部",tags:["双一流","研究生院","自划线"]},
-"天津科技大学":{id:"367951",city:"天津",dept:"天津市",tags:[]},
+"天津科技大学":{id:"367951",city:"天津",dept:"天津市",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367951.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "天津工业大学":{id:"367948",city:"天津",dept:"天津市",tags:["双一流"],site:"https://www.tiangong.edu.cn/main.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中国民航大学":{id:"367953",city:"天津",dept:"中国民用航空局",tags:[],site:"https://yjszs.cauc.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "天津理工大学":{id:"367946",city:"天津",dept:"天津市",tags:[],site:"https://yjs.tjut.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1282,25 +1347,25 @@ window.KY = {
 "天津城建大学":{id:"367937",city:"天津",dept:"天津市",tags:[],site:"https://www.tcu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "天津中德应用技术大学":{id:"2807892153",city:"天津",dept:"天津市",tags:[],site:"https://www.tsguas.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "天津地质研究院":{id:"367939",city:"天津",dept:"中钢集团公司",tags:[]},
-"核工业理化工程研究院":{id:"367940",city:"天津",dept:"工业与信息化部",tags:[]},
+"核工业理化工程研究院":{id:"367940",city:"天津",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367940.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国航天科工集团公司第三研究院(8357所)":{id:"367941",city:"天津",dept:"工业与信息化部",tags:[]},
 "中国航天科工集团第三研究院(8358所)":{id:"367942",city:"天津",dept:"工业与信息化部",tags:[]},
 "国家海洋技术中心":{id:"367943",city:"天津",dept:"自然资源部",tags:[]},
 "中国舰船研究院(天津航海仪器研究所)":{id:"367947",city:"天津",dept:"工业与信息化部",tags:[]},
-"海军勤务学院":{id:"1864277803",city:"天津",dept:"解放军",tags:[]},
+"海军勤务学院":{id:"1864277803",city:"天津",dept:"解放军",tags:[],site:"http://www.mod.gov.cn/gfbw/wzll/hj/index.html",siteKind:"MAIN",siteSrc:"bing+verify"},
 "武警指挥学院":{id:"688912256",city:"天津",dept:"解放军",tags:[]},
 "武警后勤学院":{id:"688912355",city:"天津",dept:"解放军",tags:[]},
 "河北大学":{id:"367977",city:"河北",dept:"河北省",tags:[],site:"https://yjsy.hbu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "河北工程大学":{id:"367975",city:"河北",dept:"河北省",tags:[],site:"https://www.hebeu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "河北地质大学":{id:"367985",city:"河北",dept:"河北省",tags:[],site:"https://www.hgu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"华北电力大学(保定)":{id:"367976",city:"河北",dept:"教育部",tags:["双一流"]},
+"华北电力大学(保定)":{id:"367976",city:"河北",dept:"教育部",tags:["双一流"],site:"https://yjsy.ncepu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "河北工业大学":{id:"367972",city:"河北",dept:"河北省",tags:["双一流"],site:"https://yjs.hebut.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "华北理工大学":{id:"367978",city:"河北",dept:"河北省",tags:[],site:"https://www.ncst.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "河北科技大学":{id:"367979",city:"河北",dept:"河北省",tags:[]},
 "河北建筑工程学院":{id:"688908263",city:"河北",dept:"河北省",tags:[],site:"https://www.hebiace.edu.cn/rcpy/yjsjy.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "河北农业大学":{id:"367968",city:"河北",dept:"河北省",tags:[],site:"https://yanjiusheng.hebau.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "河北医科大学":{id:"367961",city:"河北",dept:"河北省",tags:[],site:"https://www.hebmu.edu.cn/a/jyjx/yjsjy/index.html",siteKind:"YJS",siteSrc:"bing+verify"},
-"河北北方学院":{id:"677436",city:"河北",dept:"河北省",tags:[]},
+"河北北方学院":{id:"677436",city:"河北",dept:"河北省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-677436.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "承德医学院":{id:"367981",city:"河北",dept:"河北省",tags:[],site:"https://yjs.cdmc.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "河北师范大学":{id:"367982",city:"河北",dept:"河北省",tags:[],site:"https://yjsy.hebtu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "唐山师范学院":{id:"3274440611",city:"河北",dept:"河北省",tags:[],site:"https://www.tstc.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1311,8 +1376,8 @@ window.KY = {
 "中国人民警察大学":{id:"367974",city:"河北",dept:"公安部",tags:[],site:"https://www.cppu.edu.cn/zsjy/yjszs.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "河北金融学院":{id:"302974222",city:"河北",dept:"河北省",tags:[],site:"https://www.hbfu.edu.cn/resourceList",siteKind:"YJS",siteSrc:"bing+verify"},
 "北华航天工业学院":{id:"302980326",city:"河北",dept:"河北省",tags:[],site:"https://www.nciae.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"河北经贸大学":{id:"367966",city:"河北",dept:"河北省",tags:[]},
-"中央司法警官学院":{id:"499721040",city:"河北",dept:"司法部",tags:[]},
+"河北经贸大学":{id:"367966",city:"河北",dept:"河北省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367966.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中央司法警官学院":{id:"499721040",city:"河北",dept:"司法部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--type-sch,schId-499721040.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "河北传媒学院":{id:"302982030",city:"河北",dept:"河北省",tags:[]},
 "河北中医药大学":{id:"1474556852",city:"河北",dept:"河北省",tags:[],site:"https://www.hebcm.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中国舰船研究院(邯郸净化设备研究所)":{id:"367971",city:"河北",dept:"工业与信息化部",tags:[]},
@@ -1332,7 +1397,7 @@ window.KY = {
 "中国辐射防护研究院":{id:"367990",city:"山西",dept:"工业与信息化部",tags:[]},
 "中国兵器科学研究院(中国北方自动控制技术研究所)":{id:"367989",city:"山西",dept:"工业与信息化部",tags:[]},
 "中国日用化学工业研究院":{id:"367986",city:"山西",dept:"转制科研单位",tags:[]},
-"山西省中医药研究院":{id:"367988",city:"山西",dept:"山西省",tags:[]},
+"山西省中医药研究院":{id:"367988",city:"山西",dept:"山西省",tags:[],site:"http://wlt.shanxi.gov.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "内蒙古大学":{id:"368005",city:"内蒙古",dept:"内蒙古自治区",tags:["双一流"],site:"https://gs.imu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "内蒙古科技大学":{id:"368001",city:"内蒙古",dept:"内蒙古自治区",tags:[],site:"https://graduate.imust.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "内蒙古工业大学":{id:"368004",city:"内蒙古",dept:"内蒙古自治区",tags:[],site:"https://www.imut.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
@@ -1352,7 +1417,7 @@ window.KY = {
 "沈阳航空航天大学":{id:"368035",city:"辽宁",dept:"辽宁省",tags:[],site:"https://www.sau.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "沈阳理工大学":{id:"368036",city:"辽宁",dept:"辽宁省",tags:[],site:"https://yanjiusheng.sylu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "东北大学":{id:"368037",city:"辽宁",dept:"教育部",tags:["双一流","研究生院","自划线"]},
-"辽宁科技大学":{id:"368038",city:"辽宁",dept:"辽宁省",tags:[]},
+"辽宁科技大学":{id:"368038",city:"辽宁",dept:"辽宁省",tags:[],site:"https://www.ustl.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "辽宁工程技术大学":{id:"368039",city:"辽宁",dept:"辽宁省",tags:[],site:"https://yjsy.lntu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "辽宁石油化工大学":{id:"368040",city:"辽宁",dept:"辽宁省",tags:[],site:"https://www.lnpu.edu.cn/rcpy/yjsjy.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "沈阳化工大学":{id:"368047",city:"辽宁",dept:"辽宁省",tags:[],site:"https://grs.syuct.edu.cn/index.html",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1360,19 +1425,19 @@ window.KY = {
 "大连海事大学":{id:"368030",city:"辽宁",dept:"交通运输部",tags:["双一流"],site:"https://grs.dlmu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "大连工业大学":{id:"368049",city:"辽宁",dept:"辽宁省",tags:[],site:"http://yjs.dep.dlpu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "沈阳建筑大学":{id:"368053",city:"辽宁",dept:"辽宁省",tags:[],site:"http://grs.sjzu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"辽宁工业大学":{id:"368052",city:"辽宁",dept:"辽宁省",tags:[]},
+"辽宁工业大学":{id:"368052",city:"辽宁",dept:"辽宁省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368052.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "沈阳农业大学":{id:"368050",city:"辽宁",dept:"辽宁省",tags:[],site:"https://grs.syau.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "大连海洋大学":{id:"368042",city:"辽宁",dept:"辽宁省",tags:[],site:"https://www.dlou.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"中国医科大学":{id:"368048",city:"辽宁",dept:"辽宁省",tags:[]},
+"中国医科大学":{id:"368048",city:"辽宁",dept:"辽宁省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368048.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "锦州医科大学":{id:"368054",city:"辽宁",dept:"辽宁省",tags:[],site:"https://www.jzmu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "大连医科大学":{id:"368046",city:"辽宁",dept:"辽宁省",tags:[],site:"https://yjs.dmu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "辽宁中医药大学":{id:"368045",city:"辽宁",dept:"辽宁省",tags:[],site:"https://yjs.lnutcm.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "沈阳药科大学":{id:"368044",city:"辽宁",dept:"辽宁省",tags:[],site:"https://grs.syphu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "沈阳医学院":{id:"688908428",city:"辽宁",dept:"辽宁省",tags:[],site:"https://yjsjy.symc.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "辽宁师范大学":{id:"368043",city:"辽宁",dept:"辽宁省",tags:[],site:"https://yjszs.lnnu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"沈阳师范大学":{id:"368031",city:"辽宁",dept:"辽宁省",tags:[]},
+"沈阳师范大学":{id:"368031",city:"辽宁",dept:"辽宁省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368031.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "渤海大学":{id:"368028",city:"辽宁",dept:"辽宁省",tags:[],site:"https://yjsxy.bhu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"鞍山师范学院":{id:"302960912",city:"辽宁",dept:"辽宁省",tags:[]},
+"鞍山师范学院":{id:"302960912",city:"辽宁",dept:"辽宁省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-302960912.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "大连外国语大学":{id:"368016",city:"辽宁",dept:"辽宁省",tags:[],site:"https://www.dlufl.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "东北财经大学":{id:"368015",city:"辽宁",dept:"辽宁省",tags:[],site:"https://graduate.dufe.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国刑事警察学院":{id:"368007",city:"辽宁",dept:"公安部",tags:[],site:"https://www.cipuc.edu.cn/info/2783/1664.htm",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1383,13 +1448,13 @@ window.KY = {
 "大连大学":{id:"368008",city:"辽宁",dept:"辽宁省",tags:[],site:"http://yjs.dlu.edu.cn/zsgl/sszs.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "沈阳工程学院":{id:"302980540",city:"辽宁",dept:"辽宁省",tags:[],site:"https://sie.edu.cn/xxgk/xxjj.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "大连民族大学":{id:"302981182",city:"辽宁",dept:"国家民族事务委员会",tags:[],site:"https://new.dlnu.edu.cn/gs/",siteKind:"YJS",siteSrc:"bing+verify"},
-"机械科学研究总院(沈阳铸造研究所)":{id:"368020",city:"辽宁",dept:"机械科学研究院",tags:[]},
-"中国航空研究院(601所)":{id:"368014",city:"辽宁",dept:"工业与信息化部",tags:[]},
-"中国航空研究院(606所)":{id:"368021",city:"辽宁",dept:"工业与信息化部",tags:[]},
-"中国航空研究院(626所)":{id:"368022",city:"辽宁",dept:"工业与信息化部",tags:[]},
+"机械科学研究总院(沈阳铸造研究所)":{id:"368020",city:"辽宁",dept:"机械科学研究院",tags:[],site:"https://yz.chsi.com.cn/sch/tjzc--method-viewPub,infoId-3412775064,categoryId-670676,schId-367910,mindex-11.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国航空研究院(601所)":{id:"368014",city:"辽宁",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679452.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国航空研究院(606所)":{id:"368021",city:"辽宁",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679452.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国航空研究院(626所)":{id:"368022",city:"辽宁",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679452.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "沈阳化工研究院":{id:"368024",city:"辽宁",dept:"转制科研单位",tags:[]},
 "中国舰船研究院(大连测控技术研究所)":{id:"368025",city:"辽宁",dept:"工业与信息化部",tags:[]},
-"中共辽宁省委党校":{id:"368026",city:"辽宁",dept:"辽宁省",tags:[]},
+"中共辽宁省委党校":{id:"368026",city:"辽宁",dept:"辽宁省",tags:[],site:"http://edu.enorth.com.cn/system/2010/09/28/005144726.shtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "海军大连舰艇学院":{id:"368027",city:"辽宁",dept:"解放军",tags:[],site:"https://siottp.shou.edu.cn/2021/0611/c16554a289926/page.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "吉林大学":{id:"368065",city:"吉林",dept:"教育部",tags:["双一流","研究生院","自划线"]},
 "延边大学":{id:"368055",city:"吉林",dept:"吉林省",tags:["双一流"],site:"https://grad.ybu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1398,7 +1463,7 @@ window.KY = {
 "长春工业大学":{id:"368063",city:"吉林",dept:"吉林省",tags:[],site:"https://yjsy.ccut.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "吉林建筑大学":{id:"368062",city:"吉林",dept:"吉林省",tags:[],site:"https://yjs.jlju.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "吉林化工大学":{id:"688908505",city:"吉林",dept:"吉林省",tags:[],site:"https://yjs.jluct.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"吉林农业大学":{id:"368061",city:"吉林",dept:"吉林省",tags:[]},
+"吉林农业大学":{id:"368061",city:"吉林",dept:"吉林省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368061.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "长春中医药大学":{id:"368060",city:"吉林",dept:"吉林省",tags:[]},
 "东北师范大学":{id:"368059",city:"吉林",dept:"教育部",tags:["双一流","研究生院"],site:"https://yjsy.nenu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "北华大学":{id:"368066",city:"吉林",dept:"吉林省",tags:[],site:"https://grad.beihua.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1412,7 +1477,7 @@ window.KY = {
 "长春工程学院":{id:"302974482",city:"吉林",dept:"吉林省",tags:[],site:"https://www.ccit.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "长春大学":{id:"688909852",city:"吉林",dept:"吉林省",tags:[],site:"https://yjsb.ccu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "中共吉林省委党校(吉林省行政学院)":{id:"368072",city:"吉林",dept:"吉林省",tags:[]},
-"空军航空大学":{id:"679653",city:"吉林",dept:"解放军",tags:[]},
+"空军航空大学":{id:"679653",city:"吉林",dept:"解放军",tags:[],site:"http://www.mod.gov.cn/gfbw/wzll/kj/index.html",siteKind:"MAIN",siteSrc:"bing+verify"},
 "黑龙江大学":{id:"368090",city:"黑龙江",dept:"黑龙江省",tags:[],site:"https://yjsy.hlju.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "哈尔滨工业大学":{id:"368087",city:"黑龙江",dept:"工业与信息化部",tags:["双一流","研究生院","自划线"]},
 "哈尔滨理工大学":{id:"368079",city:"黑龙江",dept:"黑龙江省",tags:[],site:"https://www.hrbust.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1429,20 +1494,20 @@ window.KY = {
 "哈尔滨师范大学":{id:"368077",city:"黑龙江",dept:"黑龙江省",tags:[],site:"http://www.hrbnu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "齐齐哈尔大学":{id:"368094",city:"黑龙江",dept:"黑龙江省",tags:[],site:"https://yjs.qqhru.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "牡丹江师范学院":{id:"677777",city:"黑龙江",dept:"黑龙江省",tags:[],site:"http://www.mdjnu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"哈尔滨学院":{id:"3274412137",city:"黑龙江",dept:"黑龙江省",tags:[]},
+"哈尔滨学院":{id:"3274412137",city:"黑龙江",dept:"黑龙江省",tags:[],site:"https://www.harbin.gov.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "哈尔滨商业大学":{id:"368078",city:"黑龙江",dept:"黑龙江省",tags:[],site:"https://www.hrbcu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "哈尔滨体育学院":{id:"677844",city:"黑龙江",dept:"黑龙江省",tags:[],site:"https://www.hrbipe.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "齐齐哈尔医学院":{id:"2125721162",city:"黑龙江",dept:"黑龙江省",tags:[],site:"https://yjs.qmu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "黑龙江东方学院":{id:"302974683",city:"黑龙江",dept:"黑龙江省",tags:[],site:"https://www.hljeu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "黑龙江工程学院":{id:"2807891734",city:"黑龙江",dept:"黑龙江省",tags:[],site:"http://www.hljit.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"哈尔滨音乐学院":{id:"1864275487",city:"黑龙江",dept:"黑龙江省",tags:[]},
-"机械科学研究总院(哈尔滨焊接研究所)":{id:"368080",city:"黑龙江",dept:"机械科学研究院",tags:[]},
-"中国航空研究院(627所)":{id:"368081",city:"黑龙江",dept:"工业与信息化部",tags:[]},
+"哈尔滨音乐学院":{id:"1864275487",city:"黑龙江",dept:"黑龙江省",tags:[],site:"https://www.hrbcm.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
+"机械科学研究总院(哈尔滨焊接研究所)":{id:"368080",city:"黑龙江",dept:"机械科学研究院",tags:[],site:"https://yz.chsi.com.cn/sch/tjzc--method-viewPub,infoId-3412775064,categoryId-670676,schId-367910,mindex-11.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国航空研究院(627所)":{id:"368081",city:"黑龙江",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679452.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国地震局工程力学研究所":{id:"368085",city:"黑龙江",dept:"中国地震局",tags:[]},
 "中国舰船研究院(哈尔滨船舶锅炉涡轮机研究所)":{id:"368082",city:"黑龙江",dept:"工业与信息化部",tags:[]},
-"黑龙江省中医药科学院":{id:"368088",city:"黑龙江",dept:"黑龙江省",tags:[]},
-"黑龙江省社会科学院":{id:"368086",city:"黑龙江",dept:"黑龙江省",tags:[]},
-"黑龙江省科学院石油化学研究院":{id:"368083",city:"黑龙江",dept:"黑龙江省",tags:[]},
+"黑龙江省中医药科学院":{id:"368088",city:"黑龙江",dept:"黑龙江省",tags:[],site:"https://www.hlj.gov.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
+"黑龙江省社会科学院":{id:"368086",city:"黑龙江",dept:"黑龙江省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368086.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"黑龙江省科学院石油化学研究院":{id:"368083",city:"黑龙江",dept:"黑龙江省",tags:[],site:"https://www.hlj.gov.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中共黑龙江省委党校":{id:"368076",city:"黑龙江",dept:"黑龙江省",tags:[]},
 "复旦大学":{id:"368127",city:"上海",dept:"教育部",tags:["双一流","研究生院","自划线"]},
 "同济大学":{id:"368128",city:"上海",dept:"教育部",tags:["双一流","研究生院","自划线"]},
@@ -1451,7 +1516,7 @@ window.KY = {
 "上海理工大学":{id:"368131",city:"上海",dept:"上海市",tags:[],site:"https://yjs.usst.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "上海海事大学":{id:"368126",city:"上海",dept:"上海市",tags:[],site:"https://gs.shmtu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "东华大学":{id:"368133",city:"上海",dept:"教育部",tags:["双一流"],site:"https://gs.dhu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"上海电力大学":{id:"677380",city:"上海",dept:"上海市",tags:[]},
+"上海电力大学":{id:"677380",city:"上海",dept:"上海市",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-677380.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "上海应用技术大学":{id:"368108",city:"上海",dept:"上海市",tags:[],site:"https://gs.sit.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "上海海洋大学":{id:"368134",city:"上海",dept:"上海市",tags:["双一流"],site:"https://yjs.shou.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "上海中医药大学":{id:"368136",city:"上海",dept:"上海市",tags:["双一流"],site:"https://yjsy.shutcm.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1459,37 +1524,37 @@ window.KY = {
 "上海师范大学":{id:"368138",city:"上海",dept:"上海市",tags:[],site:"https://www.shnu.edu.cn/31/57/c30307a799063/page.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "上海外国语大学":{id:"368139",city:"上海",dept:"教育部",tags:["双一流"],site:"https://www.shisu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "上海财经大学":{id:"368143",city:"上海",dept:"教育部",tags:["双一流"]},
-"上海对外经贸大学":{id:"368151",city:"上海",dept:"上海市",tags:[]},
+"上海对外经贸大学":{id:"368151",city:"上海",dept:"上海市",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368151.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "上海海关学院":{id:"499721196",city:"上海",dept:"海关总署",tags:[],site:"https://www.shcc.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "华东政法大学":{id:"368150",city:"上海",dept:"上海市",tags:[],site:"https://gs.ecupl.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"上海体育大学":{id:"368149",city:"上海",dept:"国家体育总局",tags:["双一流"]},
+"上海体育大学":{id:"368149",city:"上海",dept:"国家体育总局",tags:["双一流"],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368149.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "上海音乐学院":{id:"368148",city:"上海",dept:"上海市",tags:["双一流"],site:"https://www.shcmusic.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "上海戏剧学院":{id:"368147",city:"上海",dept:"上海市",tags:[],site:"https://yjs.sta.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "上海大学":{id:"368146",city:"上海",dept:"上海市",tags:["双一流"],site:"https://gs.shu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "上海工程技术大学":{id:"677369",city:"上海",dept:"上海市",tags:[],site:"https://www.sues.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "上海立信会计金融学院":{id:"302969621",city:"上海",dept:"上海市",tags:[],site:"https://www.lixin.edu.cn/?gkfrom=card",siteKind:"MAIN",siteSrc:"bing+verify"},
 "上海电机学院":{id:"302974869",city:"上海",dept:"上海市",tags:[],site:"https://www.sdju.edu.cn/zsjy/list.htm",siteKind:"YJS",siteSrc:"bing+verify"},
-"上海杉达学院":{id:"3274440862",city:"上海",dept:"上海市",tags:[]},
+"上海杉达学院":{id:"3274440862",city:"上海",dept:"上海市",tags:[],site:"https://graduate.sandau.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "上海政法学院":{id:"230242352",city:"上海",dept:"上海市",tags:[],site:"https://www.shupl.edu.cn/main.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "上海第二工业大学":{id:"302981368",city:"上海",dept:"上海市",tags:[],site:"https://yjs.sspu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "上海商学院":{id:"2807891793",city:"上海",dept:"上海市",tags:[],site:"https://www.sbs.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "上海科技大学":{id:"1725132009",city:"上海",dept:"上海市",tags:["双一流"],site:"https://www.shanghaitech.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"上海国家会计学院":{id:"219711506",city:"上海",dept:"财政部",tags:[]},
-"机械科学研究总院(上海材料研究所)":{id:"368107",city:"上海",dept:"上海市",tags:[]},
-"上海核工程研究设计院":{id:"368104",city:"上海",dept:"工业与信息化部",tags:[]},
-"中国航空研究院(640所)":{id:"368103",city:"上海",dept:"工业与信息化部",tags:[]},
-"上海航天技术研究院":{id:"368101",city:"上海",dept:"工业与信息化部",tags:[]},
+"上海国家会计学院":{id:"219711506",city:"上海",dept:"财政部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--type-sch,schId-219711506.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"机械科学研究总院(上海材料研究所)":{id:"368107",city:"上海",dept:"上海市",tags:[],site:"https://yz.chsi.com.cn/sch/tjzc--method-viewPub,infoId-3412775064,categoryId-670676,schId-367910,mindex-11.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"上海核工程研究设计院":{id:"368104",city:"上海",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368104.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国航空研究院(640所)":{id:"368103",city:"上海",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679452.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"上海航天技术研究院":{id:"368101",city:"上海",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368101.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "上海化工研究院":{id:"368099",city:"上海",dept:"上海市",tags:[]},
 "上海船舶运输科学研究所":{id:"368112",city:"上海",dept:"交通运输部",tags:[]},
-"电信科学技术研究院(第一研究所)":{id:"368113",city:"上海",dept:"工业与信息化部",tags:[]},
-"上海生物制品研究所":{id:"368114",city:"上海",dept:"中国医药集团总公司",tags:[]},
+"电信科学技术研究院(第一研究所)":{id:"368113",city:"上海",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-367789.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"上海生物制品研究所":{id:"368114",city:"上海",dept:"中国医药集团总公司",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368114.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国医药工业研究总院":{id:"368115",city:"上海",dept:"转制科研单位",tags:[]},
 "中国舰船研究院(中国船舶及海洋工程设计研究院)":{id:"368116",city:"上海",dept:"工业与信息化部",tags:[]},
 "中国舰船研究院(上海船舶设备研究所)":{id:"368125",city:"上海",dept:"工业与信息化部",tags:[]},
 "中国舰船研究院(上海船用柴油机研究所)":{id:"368118",city:"上海",dept:"工业与信息化部",tags:[]},
 "中国舰船研究院(上海船舶电子设备研究所)":{id:"368110",city:"上海",dept:"工业与信息化部",tags:[]},
-"上海国际问题研究院":{id:"368120",city:"上海",dept:"上海市",tags:[]},
-"上海社会科学院":{id:"368121",city:"上海",dept:"上海市",tags:[]},
+"上海国际问题研究院":{id:"368120",city:"上海",dept:"上海市",tags:[],site:"https://www.shanghai.gov.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
+"上海社会科学院":{id:"368121",city:"上海",dept:"上海市",tags:[],site:"https://gs.sass.org.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "中共上海市委党校":{id:"368122",city:"上海",dept:"上海市",tags:[]},
 "海军军医大学":{id:"368117",city:"上海",dept:"解放军",tags:["双一流","研究生院"],site:"https://www.smmu.edu.cn/2026/1030/c463a5043/page.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "南京大学":{id:"368194",city:"江苏",dept:"教育部",tags:["双一流","研究生院","自划线"]},
@@ -1519,7 +1584,7 @@ window.KY = {
 "淮阴师范学院":{id:"2807891429",city:"江苏",dept:"江苏省",tags:[],site:"https://www.hytc.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "盐城师范学院":{id:"3274412205",city:"江苏",dept:"江苏省",tags:[],site:"https://www.yctu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "南京财经大学":{id:"368191",city:"江苏",dept:"江苏省",tags:[],site:"https://www.nufe.edu.cn/rcpy1/yjsjy.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
-"江苏警官学院":{id:"2807891488",city:"江苏",dept:"江苏省",tags:[]},
+"江苏警官学院":{id:"2807891488",city:"江苏",dept:"江苏省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-2807891488.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "南京体育学院":{id:"368178",city:"江苏",dept:"江苏省",tags:[],site:"https://yjszs.nsi.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "南京艺术学院":{id:"368167",city:"江苏",dept:"江苏省",tags:[],site:"https://grad.nua.edu.cn/1919/main.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "苏州科技大学":{id:"368152",city:"江苏",dept:"江苏省",tags:[],site:"https://yjsb.usts.edu.cn/zsgz/ssyjszs.htm",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1535,19 +1600,19 @@ window.KY = {
 "徐州工程学院":{id:"3416382198",city:"江苏",dept:"江苏省",tags:[],site:"https://www.xzit.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "南京警察学院":{id:"3416382259",city:"江苏",dept:"江苏省",tags:[],site:"https://www.njpu.edu.cn/yjszs/list.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "金陵科技学院":{id:"2807891547",city:"江苏",dept:"江苏省",tags:[],site:"https://www.jit.edu.cn/sy.htm",siteKind:"YJS",siteSrc:"bing+verify"},
-"国网电力科学研究院":{id:"368154",city:"江苏",dept:"国家电网公司",tags:[]},
+"国网电力科学研究院":{id:"368154",city:"江苏",dept:"国家电网公司",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368154.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "南京水利科学研究院":{id:"368153",city:"江苏",dept:"水利部",tags:[]},
-"中国航空研究院(609所)":{id:"368334",city:"江苏",dept:"工业与信息化部",tags:[]},
+"中国航空研究院(609所)":{id:"368334",city:"江苏",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679452.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国舰船研究院(中国船舶科学研究中心)":{id:"368169",city:"江苏",dept:"工业与信息化部",tags:[]},
 "中国舰船研究院(江苏自动化研究所)":{id:"368165",city:"江苏",dept:"工业与信息化部",tags:[]},
 "江苏省中国科学院植物研究所":{id:"368187",city:"江苏",dept:"江苏省",tags:[]},
 "江苏省血吸虫病防治研究所":{id:"368166",city:"江苏",dept:"江苏省",tags:[]},
-"中共江苏省委党校":{id:"368176",city:"江苏",dept:"江苏省",tags:[]},
-"陆军指挥学院":{id:"368168",city:"江苏",dept:"解放军",tags:[]},
+"中共江苏省委党校":{id:"368176",city:"江苏",dept:"江苏省",tags:[],site:"https://zgjssw.jschina.com.cn/gzjj/",siteKind:"MAIN",siteSrc:"bing+verify"},
+"陆军指挥学院":{id:"368168",city:"江苏",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368168.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "陆军工程大学":{id:"368162",city:"江苏",dept:"解放军",tags:[],site:"https://www.aeu.edu.cn/main.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
-"海军指挥学院":{id:"368173",city:"江苏",dept:"解放军",tags:[]},
+"海军指挥学院":{id:"368173",city:"江苏",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368173.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "空军勤务学院":{id:"368174",city:"江苏",dept:"解放军",tags:[]},
-"网络空间部队第五十六研究所":{id:"368175",city:"江苏",dept:"解放军",tags:[]},
+"网络空间部队第五十六研究所":{id:"368175",city:"江苏",dept:"解放军",tags:[],site:"https://test.ustc.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "浙江大学":{id:"368213",city:"浙江",dept:"教育部",tags:["双一流","研究生院","自划线"]},
 "杭州电子科技大学":{id:"368219",city:"浙江",dept:"浙江省",tags:[],site:"https://grs.hdu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "浙江工业大学":{id:"368218",city:"浙江",dept:"浙江省",tags:[],site:"http://www.gs.zjut.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1561,12 +1626,12 @@ window.KY = {
 "湖州师范大学":{id:"302961122",city:"浙江",dept:"浙江省",tags:[],site:"https://yjsy.huznu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "绍兴大学":{id:"688908649",city:"浙江",dept:"浙江省",tags:[],site:"https://www.usx.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "台州学院":{id:"2807890898",city:"浙江",dept:"浙江省",tags:[],site:"https://www.tzc.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"温州大学":{id:"368221",city:"浙江",dept:"浙江省",tags:[]},
+"温州大学":{id:"368221",city:"浙江",dept:"浙江省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368221.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "丽水学院":{id:"2807890957",city:"浙江",dept:"浙江省",tags:[],site:"https://www.lsu.edu.cn/main.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "浙江工商大学":{id:"368210",city:"浙江",dept:"浙江省",tags:[],site:"https://yjs.zjgsu.edu.cn/main.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "嘉兴大学":{id:"2807891016",city:"浙江",dept:"浙江省",tags:[],site:"https://www.zjxu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"中国美术学院":{id:"368203",city:"浙江",dept:"浙江省",tags:["双一流"]},
-"中国计量大学":{id:"368205",city:"浙江",dept:"浙江省",tags:[]},
+"中国美术学院":{id:"368203",city:"浙江",dept:"浙江省",tags:["双一流"],site:"https://yjszs.caa.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国计量大学":{id:"368205",city:"浙江",dept:"浙江省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368205.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "浙江万里学院":{id:"302968602",city:"浙江",dept:"浙江省",tags:[],site:"https://yjs.zwu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "浙江科技大学":{id:"688909631",city:"浙江",dept:"浙江省",tags:[],site:"https://www.zust.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "宁波工程学院":{id:"2807891075",city:"浙江",dept:"浙江省",tags:[],site:"https://www.nbut.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1575,7 +1640,7 @@ window.KY = {
 "衢州学院":{id:"3274414232",city:"浙江",dept:"浙江省",tags:[],site:"https://www.qzc.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "宁波大学":{id:"368207",city:"浙江",dept:"浙江省",tags:["双一流"],site:"https://graduate.nbu.edu.cn/index.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "浙江传媒学院":{id:"302980714",city:"浙江",dept:"浙江省",tags:[],site:"http://www.cuz.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"浙江树人学院":{id:"3416382139",city:"浙江",dept:"浙江省",tags:[]},
+"浙江树人学院":{id:"3416382139",city:"浙江",dept:"浙江省",tags:[],site:"https://www.zjsru.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "浙江越秀外国语学院":{id:"3546067181",city:"浙江",dept:"浙江省",tags:[],site:"https://www.zyufl.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "浙大城市学院":{id:"2807892271",city:"浙江",dept:"浙江省",tags:[]},
 "浙大宁波理工学院":{id:"3274414374",city:"浙江",dept:"浙江省",tags:[]},
@@ -1583,7 +1648,7 @@ window.KY = {
 "浙江外国语学院":{id:"3274412069",city:"浙江",dept:"浙江省",tags:[],site:"https://www.zisu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "浙江音乐学院":{id:"1865235773",city:"浙江",dept:"浙江省",tags:[],site:"https://www.zjcm.edu.cn/zsjy/zsjy-zsw/index.html",siteKind:"YJS",siteSrc:"bing+verify"},
 "西湖大学":{id:"2615441003",city:"浙江",dept:"浙江省",tags:[],site:"https://www.westlake.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"自然资源部第二海洋研究所":{id:"368208",city:"浙江",dept:"自然资源部",tags:[]},
+"自然资源部第二海洋研究所":{id:"368208",city:"浙江",dept:"自然资源部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368208.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国舰船研究院(杭州应用声学研究所)":{id:"368212",city:"浙江",dept:"工业与信息化部",tags:[]},
 "中共浙江省委党校":{id:"368204",city:"浙江",dept:"浙江省",tags:[]},
 "安徽大学":{id:"368224",city:"安徽",dept:"安徽省",tags:["双一流"],site:"https://www.ahu.edu.cn/main.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
@@ -1610,7 +1675,7 @@ window.KY = {
 "合肥大学":{id:"302972195",city:"安徽",dept:"安徽省",tags:[],site:"https://www.hfuu.edu.cn/yjs/",siteKind:"YJS",siteSrc:"bing+verify"},
 "合肥师范学院":{id:"302982619",city:"安徽",dept:"安徽省",tags:[],site:"https://www.hfnu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "马鞍山矿山研究院":{id:"368226",city:"安徽",dept:"中钢集团公司",tags:[]},
-"陆军兵种大学":{id:"3416382502",city:"安徽",dept:"解放军",tags:[]},
+"陆军兵种大学":{id:"3416382502",city:"安徽",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-3416382502.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "厦门大学":{id:"368256",city:"福建",dept:"教育部",tags:["双一流","研究生院","自划线"]},
 "华侨大学":{id:"368255",city:"福建",dept:"中央统战部",tags:[],site:"https://grs.hqu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "福州大学":{id:"368254",city:"福建",dept:"福建省",tags:["双一流"],site:"https://yjsy.fzu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1629,16 +1694,16 @@ window.KY = {
 "三明学院":{id:"3274414024",city:"福建",dept:"福建省",tags:[],site:"https://tpass.fjsmu.edu.cn/cas/login",siteKind:"MAIN",siteSrc:"bing+verify"},
 "龙岩学院":{id:"3274411999",city:"福建",dept:"福建省",tags:[],site:"https://www.lyun.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "莆田学院":{id:"2807891370",city:"福建",dept:"福建省",tags:[],site:"https://www.ptu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"福建江夏学院":{id:"3416382320",city:"福建",dept:"福建省",tags:[]},
+"福建江夏学院":{id:"3416382320",city:"福建",dept:"福建省",tags:[],site:"https://www.fjjxu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "厦门国家会计学院":{id:"219711693",city:"福建",dept:"财政部",tags:[],site:"https://www.xnai.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"自然资源部第三海洋研究所":{id:"368247",city:"福建",dept:"自然资源部",tags:[]},
+"自然资源部第三海洋研究所":{id:"368247",city:"福建",dept:"自然资源部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368247.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "南昌大学":{id:"368259",city:"江西",dept:"江西省",tags:["双一流"],site:"https://yjsy.ncu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "华东交通大学":{id:"368267",city:"江西",dept:"江西省",tags:[],site:"http://yjsy.ecjtu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "东华理工大学":{id:"368266",city:"江西",dept:"江西省",tags:[],site:"https://yjsy.ecut.edu.cn/main.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "南昌航空大学":{id:"368265",city:"江西",dept:"江西省",tags:[],site:"http://yjs.nchu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "江西理工大学":{id:"368264",city:"江西",dept:"江西省",tags:[],site:"https://yz.jxust.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "景德镇陶瓷大学":{id:"368258",city:"江西",dept:"江西省",tags:[],site:"https://yjsy.jci.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"江西农业大学":{id:"368269",city:"江西",dept:"江西省",tags:[]},
+"江西农业大学":{id:"368269",city:"江西",dept:"江西省",tags:[],site:"https://yanjiusheng.jxau.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "江西中医药大学":{id:"368263",city:"江西",dept:"江西省",tags:[]},
 "赣南医科大学":{id:"688908884",city:"江西",dept:"江西省",tags:[],site:"https://www.gmu.edu.cn/info/1013/12944.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "江西师范大学":{id:"368262",city:"江西",dept:"江西省",tags:[],site:"https://graduate.jxnu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1650,15 +1715,15 @@ window.KY = {
 "江西科技师范大学":{id:"678983",city:"江西",dept:"江西省",tags:[],site:"https://yjs.jxstnu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "江西水利电力大学":{id:"302973471",city:"江西",dept:"江西省",tags:[],site:"https://yjs.juwp.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "九江学院":{id:"3274440799",city:"江西",dept:"江西省",tags:[],site:"https://www.jju.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"中国航空研究院(602所)":{id:"368257",city:"江西",dept:"工业与信息化部",tags:[]},
-"陆军步兵学院":{id:"688910183",city:"江西",dept:"解放军",tags:[]},
+"中国航空研究院(602所)":{id:"368257",city:"江西",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679452.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"陆军步兵学院":{id:"688910183",city:"江西",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/viewZszc--infoId-2588391160,categoryId-688910236,schId-688910183,mindex-12.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "山东大学":{id:"368289",city:"山东",dept:"教育部",tags:["双一流","研究生院","自划线"]},
 "中国海洋大学":{id:"368290",city:"山东",dept:"教育部",tags:["双一流"]},
 "山东科技大学":{id:"368291",city:"山东",dept:"山东省",tags:[],site:"https://yjsy.sdust.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"中国石油大学(华东)":{id:"368302",city:"山东",dept:"教育部",tags:["双一流","研究生院"]},
+"中国石油大学(华东)":{id:"368302",city:"山东",dept:"教育部",tags:["双一流","研究生院"],site:"https://gs.upc.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "青岛科技大学":{id:"368292",city:"山东",dept:"山东省",tags:[],site:"https://yzs.qust.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "济南大学":{id:"368278",city:"山东",dept:"山东省",tags:[],site:"http://yz.ujn.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"青岛理工大学":{id:"368286",city:"山东",dept:"山东省",tags:[]},
+"青岛理工大学":{id:"368286",city:"山东",dept:"山东省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--type-sch,schId-368286.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "山东建筑大学":{id:"368293",city:"山东",dept:"山东省",tags:[],site:"https://www.sdjzu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "齐鲁工业大学":{id:"368294",city:"山东",dept:"山东省",tags:[],site:"https://www.qlu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "山东理工大学":{id:"368279",city:"山东",dept:"山东省",tags:[],site:"https://yjsh.sdut.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1669,7 +1734,7 @@ window.KY = {
 "山东医药大学":{id:"368299",city:"山东",dept:"山东省",tags:[],site:"https://yjszs.sdmpu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "山东中医药大学":{id:"368300",city:"山东",dept:"山东省",tags:[],site:"https://yjs.sdutcm.edu.cn/zsgz/",siteKind:"YJS",siteSrc:"bing+verify"},
 "济宁医学院":{id:"302964566",city:"山东",dept:"山东省",tags:[],site:"https://www.jnmc.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"山东师范大学":{id:"368301",city:"山东",dept:"山东省",tags:[]},
+"山东师范大学":{id:"368301",city:"山东",dept:"山东省",tags:[],site:"https://www.sdnu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "曲阜师范大学":{id:"368284",city:"山东",dept:"山东省",tags:[],site:"https://yjs.qfnu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "聊城大学":{id:"368287",city:"山东",dept:"山东省",tags:[],site:"https://yz.lcu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "德州学院":{id:"3274412563",city:"山东",dept:"山东省教育厅",tags:[],site:"https://www.dzu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
@@ -1689,10 +1754,10 @@ window.KY = {
 "山东工商学院":{id:"688909784",city:"山东",dept:"山东省",tags:[],site:"https://www.sdtbu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "山东政法学院":{id:"302982783",city:"山东",dept:"山东省",tags:[],site:"https://www.sdupsl.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中国兵器科学研究院(山东非金属材料研究所)":{id:"368281",city:"山东",dept:"工业与信息化部",tags:[]},
-"自然资源部第一海洋研究所":{id:"368282",city:"山东",dept:"国家海洋局",tags:[]},
+"自然资源部第一海洋研究所":{id:"368282",city:"山东",dept:"国家海洋局",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368282,categoryId-464152.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中共山东省委党校":{id:"368283",city:"山东",dept:"山东省",tags:[]},
-"海军潜艇学院":{id:"368272",city:"山东",dept:"解放军",tags:[]},
-"海军航空大学":{id:"368270",city:"山东",dept:"解放军",tags:[]},
+"海军潜艇学院":{id:"368272",city:"山东",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368272.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"海军航空大学":{id:"368270",city:"山东",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368270.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "华北水利水电大学":{id:"368315",city:"河南",dept:"河南省",tags:[],site:"https://www.ncwu.edu.cn/xxtz/yjsy.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "郑州大学":{id:"368317",city:"河南",dept:"河南省",tags:["双一流"],site:"http://gs.zzu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "河南理工大学":{id:"368318",city:"河南",dept:"河南省",tags:[],site:"https://yjszs.hpu.edu.cn/tp/zs/yz/index",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1703,9 +1768,9 @@ window.KY = {
 "河南农业大学":{id:"368322",city:"河南",dept:"河南省",tags:[],site:"https://gra.henau.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "河南科技学院":{id:"678045",city:"河南",dept:"河南省",tags:[],site:"https://www.hist.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "河南中医药大学":{id:"368323",city:"河南",dept:"河南省",tags:[],site:"https://yjsy.hactcm.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"河南医药大学":{id:"368324",city:"河南",dept:"河南省",tags:[]},
+"河南医药大学":{id:"368324",city:"河南",dept:"河南省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368324.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "河南大学":{id:"368325",city:"河南",dept:"河南省",tags:["双一流"],site:"https://grs.henu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"河南师范大学":{id:"368327",city:"河南",dept:"河南省",tags:[]},
+"河南师范大学":{id:"368327",city:"河南",dept:"河南省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368327.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "信阳师范大学":{id:"368313",city:"河南",dept:"河南省",tags:[],site:"http://yjs.xynu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "安阳师范学院":{id:"302964838",city:"河南",dept:"河南省",tags:[],site:"https://www.aynu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "南阳师范学院":{id:"302965003",city:"河南",dept:"河南省",tags:[],site:"https://www.nynu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
@@ -1714,13 +1779,13 @@ window.KY = {
 "郑州航空工业管理学院":{id:"688908956",city:"河南",dept:"河南省",tags:[],site:"https://www.zua.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "平顶山学院":{id:"3274413590",city:"河南",dept:"河南省",tags:[],site:"https://www.pdsu.edu.cn/index.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "河南城建学院":{id:"3274440676",city:"河南",dept:"河南省",tags:[],site:"https://www.huuc.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"机械科学研究总院(郑州机械研究所)":{id:"368306",city:"河南",dept:"机械科学研究院",tags:[]},
-"中国航空研究院(014中心)":{id:"368307",city:"河南",dept:"工业与信息化部",tags:[]},
+"机械科学研究总院(郑州机械研究所)":{id:"368306",city:"河南",dept:"机械科学研究院",tags:[],site:"https://yz.chsi.com.cn/sch/tjzc--method-viewPub,infoId-3412775064,categoryId-670676,schId-367910,mindex-11.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"中国航空研究院(014中心)":{id:"368307",city:"河南",dept:"工业与信息化部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679452.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国航空研究院(613所)":{id:"368303",city:"河南",dept:"工业与信息化部",tags:[]},
 "中国烟草总公司郑州烟草研究院":{id:"368314",city:"河南",dept:"国家烟草专卖局",tags:[]},
 "中国舰船研究院(郑州机电工程研究所)":{id:"368309",city:"河南",dept:"工业与信息化部",tags:[]},
 "中国舰船研究院(洛阳船舶材料研究所)":{id:"368310",city:"河南",dept:"工业与信息化部",tags:[]},
-"网络空间部队信息工程大学":{id:"368312",city:"河南",dept:"解放军",tags:[]},
+"网络空间部队信息工程大学":{id:"368312",city:"河南",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368312.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "武汉大学":{id:"368357",city:"湖北",dept:"教育部",tags:["双一流","研究生院","自划线"]},
 "华中科技大学":{id:"368358",city:"湖北",dept:"教育部",tags:["双一流","研究生院","自划线"]},
 "武汉科技大学":{id:"368359",city:"湖北",dept:"湖北省",tags:[],site:"http://ysxy.wust.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1732,7 +1797,7 @@ window.KY = {
 "武汉理工大学":{id:"368363",city:"湖北",dept:"教育部",tags:["双一流"],site:"http://gd.whut.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "湖北工业大学":{id:"368364",city:"湖北",dept:"湖北省",tags:[],site:"https://yjs.hbut.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "华中农业大学":{id:"368365",city:"湖北",dept:"教育部",tags:["双一流"],site:"https://yjs.hzau.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"湖北中医药大学":{id:"368371",city:"湖北",dept:"湖北省",tags:[]},
+"湖北中医药大学":{id:"368371",city:"湖北",dept:"湖北省",tags:[],site:"https://yjs.hbucm.edu.cn/zsgz/sszs.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "华中师范大学":{id:"368378",city:"湖北",dept:"教育部",tags:["双一流"]},
 "湖北大学":{id:"368377",city:"湖北",dept:"湖北省",tags:[],site:"https://yz.hubu.edu.cn/info/1011/3299.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "湖北师范大学":{id:"678112",city:"湖北",dept:"湖北省",tags:[],site:"http://yjs.hbnu.edu.cn/gsapp/sys/yjsemaphome/portal/index.do",siteKind:"MAIN",siteSrc:"bing+verify"},
@@ -1742,17 +1807,17 @@ window.KY = {
 "中南财经政法大学":{id:"368376",city:"湖北",dept:"教育部",tags:["双一流"],site:"https://yjsy.zuel.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "武汉体育学院":{id:"368375",city:"湖北",dept:"国家体育总局",tags:[],site:"https://yjsy.whsu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "湖北美术学院":{id:"368374",city:"湖北",dept:"湖北省",tags:[],site:"https://www.hifa.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"中南民族大学":{id:"368373",city:"湖北",dept:"国家民族事务委员会",tags:[]},
+"中南民族大学":{id:"368373",city:"湖北",dept:"国家民族事务委员会",tags:[],site:"https://www.scuec.edu.cn/yjsy/",siteKind:"YJS",siteSrc:"bing+verify"},
 "湖北汽车工业学院":{id:"688909023",city:"湖北",dept:"湖北省",tags:[],site:"https://www.huat.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "湖北工程学院":{id:"3416379650",city:"湖北",dept:"湖北省",tags:[],site:"http://www.hbeu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "湖北理工学院":{id:"3274413657",city:"湖北",dept:"湖北省",tags:[],site:"https://www.hbpu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "湖北科技学院":{id:"302968985",city:"湖北",dept:"湖北省",tags:[],site:"https://www.hbust.edu.cn/xxgk/xxjj1.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "湖北医药学院":{id:"688909561",city:"湖北",dept:"湖北省",tags:[]},
 "江汉大学":{id:"368345",city:"湖北",dept:"湖北省",tags:[],site:"https://gs.jhun.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"三峡大学":{id:"368366",city:"湖北",dept:"湖北省",tags:[]},
+"三峡大学":{id:"368366",city:"湖北",dept:"湖北省",tags:[],site:"https://www.ctgu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "武汉音乐学院":{id:"368372",city:"湖北",dept:"湖北省",tags:[],site:"https://www.whcm.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "湖北经济学院":{id:"302976118",city:"湖北",dept:"湖北省",tags:[],site:"https://yjs.hbue.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"长江科学院":{id:"368351",city:"湖北",dept:"水利部",tags:[]},
+"长江科学院":{id:"368351",city:"湖北",dept:"水利部",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368351.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "武汉安全环保研究院":{id:"368338",city:"湖北",dept:"中钢集团公司",tags:[]},
 "机械科学研究总院(武汉材料保护研究所)":{id:"368333",city:"湖北",dept:"机械科学研究院",tags:[]},
 "中国航空研究院(610所)":{id:"368339",city:"湖北",dept:"工业与信息化部",tags:[]},
@@ -1767,11 +1832,11 @@ window.KY = {
 "中国舰船研究院(武汉船舶通信研究所)":{id:"368343",city:"湖北",dept:"工业与信息化部",tags:[]},
 "中国舰船研究院(武汉第二船舶设计研究所)":{id:"368353",city:"湖北",dept:"工业与信息化部",tags:[]},
 "湖北省社会科学院":{id:"368337",city:"湖北",dept:"湖北省",tags:[]},
-"中共湖北省委党校":{id:"368346",city:"湖北",dept:"湖北省",tags:[]},
+"中共湖北省委党校":{id:"368346",city:"湖北",dept:"湖北省",tags:[],site:"https://m.hbtv.com.cn/swdx/index.html",siteKind:"MAIN",siteSrc:"bing+verify"},
 "海军工程大学":{id:"368349",city:"湖北",dept:"解放军",tags:[],site:"https://www.nue.edu.cn/htmls/index.html",siteKind:"MAIN",siteSrc:"bing+verify"},
-"空军预警学院":{id:"368350",city:"湖北",dept:"解放军",tags:[]},
+"空军预警学院":{id:"368350",city:"湖北",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/viewZszc--infoId-1718090178,categoryId-10462723,schId-368350,mindex-12.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "火箭军指挥学院":{id:"368335",city:"湖北",dept:"解放军",tags:[]},
-"信息支援部队工程大学":{id:"3416382837",city:"湖北",dept:"解放军",tags:[]},
+"信息支援部队工程大学":{id:"3416382837",city:"湖北",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-3416382837.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "湘潭大学":{id:"368395",city:"湖南",dept:"湖南省",tags:["双一流"],site:"https://www.xtu.edu.cn/zsjy/yjszs.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "吉首大学":{id:"368394",city:"湖南",dept:"湖南省",tags:[],site:"https://www.jsu.edu.cn/jyjx/yjsjy/index.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "湖南大学":{id:"368380",city:"湖南",dept:"教育部",tags:["双一流","研究生院","自划线"]},
@@ -1809,13 +1874,13 @@ window.KY = {
 "华南农业大学":{id:"368413",city:"广东",dept:"广东省",tags:["双一流"],site:"https://yjsy.scau.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "广东海洋大学":{id:"368418",city:"广东",dept:"广东省",tags:[],site:"https://grs.gdou.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "广州医科大学":{id:"368419",city:"广东",dept:"广东省",tags:["双一流"],site:"https://yjs.gzhmu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"广东医科大学":{id:"368420",city:"广东",dept:"广东省",tags:[]},
+"广东医科大学":{id:"368420",city:"广东",dept:"广东省",tags:[],site:"https://www.gdmu.edu.cn/index.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "广州中医药大学":{id:"368421",city:"广东",dept:"广东省",tags:["双一流"],site:"https://yjsy.gzucm.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "广东药科大学":{id:"368427",city:"广东",dept:"广东省",tags:[],site:"https://www.gdpu.edu.cn/zsyjy/yjszs.htm",siteKind:"YJS",siteSrc:"bing+verify"},
 "华南师范大学":{id:"368422",city:"广东",dept:"广东省",tags:["双一流"],site:"https://yjsy.scnu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "韶关学院":{id:"3274412711",city:"广东",dept:"广东省",tags:[],site:"https://www.sgu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "惠州学院":{id:"3274412776",city:"广东",dept:"广东省",tags:[],site:"https://www.hzu.edu.cn/main.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
-"韩山师范学院":{id:"3416379770",city:"广东",dept:"广东省",tags:[]},
+"韩山师范学院":{id:"3416379770",city:"广东",dept:"广东省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-3416379770.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "岭南师范学院":{id:"3274412898",city:"广东",dept:"广东省",tags:[],site:"http://www.lingnan.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "肇庆学院":{id:"2807891252",city:"广东",dept:"广东省教育厅",tags:[],site:"https://www.zqu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "嘉应学院":{id:"3416379832",city:"广东",dept:"广东省",tags:[],site:"https://yjs.jyu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
@@ -1835,7 +1900,7 @@ window.KY = {
 "广东外语外贸大学":{id:"368415",city:"广东",dept:"广东省",tags:[],site:"https://yz.gdufs.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "佛山大学":{id:"688910014",city:"广东",dept:"广东省",tags:[],site:"https://www.fosu.edu.cn/yjszs",siteKind:"YJS",siteSrc:"bing+verify"},
 "南方医科大学":{id:"368409",city:"广东",dept:"广东省",tags:[],site:"https://yjs.smu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"南方科技大学":{id:"1865236958",city:"广东",dept:"广东省",tags:["双一流"]},
+"南方科技大学":{id:"1865236958",city:"广东",dept:"广东省",tags:["双一流"],site:"https://gs.sustech.edu.cn/api/",siteKind:"YJS",siteSrc:"bing+verify"},
 "中共广东省委党校":{id:"368407",city:"广东",dept:"广东省",tags:[]},
 "广东省社会科学院":{id:"368405",city:"广东",dept:"广东省",tags:[]},
 "广东省心血管病研究所":{id:"368406",city:"广东",dept:"广东省",tags:[]},
@@ -1858,7 +1923,7 @@ window.KY = {
 "陆军特种作战学院":{id:"368412",city:"广西",dept:"解放军",tags:[]},
 "海南大学":{id:"368439",city:"海南",dept:"海南省",tags:["双一流"],site:"https://gs.hainanu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "海南热带海洋学院":{id:"499721832",city:"海南",dept:"海南省",tags:[],site:"https://yjs.hntou.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"海南师范大学":{id:"368440",city:"海南",dept:"海南省",tags:[]},
+"海南师范大学":{id:"368440",city:"海南",dept:"海南省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368440.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "海南医科大学":{id:"688909932",city:"海南",dept:"海南省",tags:[],site:"https://www.muhn.edu.cn/yjsy/",siteKind:"YJS",siteSrc:"bing+verify"},
 "三亚学院":{id:"2807891911",city:"海南",dept:"海南省",tags:[],site:"https://www.sanyau.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "重庆大学":{id:"368455",city:"重庆",dept:"教育部",tags:["双一流","研究生院","自划线"]},
@@ -1871,21 +1936,21 @@ window.KY = {
 "重庆三峡科技大学":{id:"688909319",city:"重庆",dept:"重庆市",tags:[],site:"https://yjsy.sanxiau.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "长江师范学院":{id:"3274415400",city:"重庆",dept:"重庆市",tags:[],site:"https://www.yznu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "四川外国语大学":{id:"368450",city:"重庆",dept:"重庆市",tags:[],site:"https://graduate.sisu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"西南政法大学":{id:"368449",city:"重庆",dept:"重庆市",tags:[]},
+"西南政法大学":{id:"368449",city:"重庆",dept:"重庆市",tags:[],site:"https://www.swupl.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "四川美术学院":{id:"368445",city:"重庆",dept:"重庆市",tags:[],site:"https://www.scfai.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "重庆科技大学":{id:"302975907",city:"重庆",dept:"重庆市",tags:[],site:"https://yjs.cqust.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "重庆理工大学":{id:"368441",city:"重庆",dept:"重庆市",tags:[]},
 "重庆工商大学":{id:"368442",city:"重庆",dept:"重庆市",tags:[],site:"https://grs.ctbu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"重庆中医药学院":{id:"3416382379",city:"重庆",dept:"重庆市",tags:[]},
+"重庆中医药学院":{id:"3416382379",city:"重庆",dept:"重庆市",tags:[],site:"https://www.cqctcm.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中共重庆市委党校":{id:"368444",city:"重庆",dept:"重庆市",tags:[]},
-"陆军军医大学":{id:"368456",city:"重庆",dept:"解放军",tags:[]},
-"联勤保障部队工程大学":{id:"3416382896",city:"重庆",dept:"解放军",tags:[]},
+"陆军军医大学":{id:"368456",city:"重庆",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368456.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"联勤保障部队工程大学":{id:"3416382896",city:"重庆",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-3416382896,categoryId-3416382903.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "四川大学":{id:"368479",city:"四川",dept:"教育部",tags:["双一流","研究生院","自划线"]},
 "西南交通大学":{id:"368494",city:"四川",dept:"教育部",tags:["双一流","研究生院"],site:"https://yz.swjtu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "电子科技大学":{id:"368480",city:"四川",dept:"教育部",tags:["双一流","研究生院","自划线"]},
-"西南石油大学":{id:"368476",city:"四川",dept:"四川省",tags:["双一流"]},
-"成都理工大学":{id:"368481",city:"四川",dept:"四川省",tags:["双一流"]},
-"西南科技大学":{id:"368482",city:"四川",dept:"四川省",tags:[]},
+"西南石油大学":{id:"368476",city:"四川",dept:"四川省",tags:["双一流"],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368476.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"成都理工大学":{id:"368481",city:"四川",dept:"四川省",tags:["双一流"],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368481.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"西南科技大学":{id:"368482",city:"四川",dept:"四川省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368482.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "成都信息工程大学":{id:"368483",city:"四川",dept:"四川省",tags:[],site:"https://gs.cuit.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "四川轻化工大学":{id:"368484",city:"四川",dept:"四川省",tags:[],site:"https://yjs.suse.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "西华大学":{id:"368493",city:"四川",dept:"四川省",tags:[]},
@@ -1894,7 +1959,7 @@ window.KY = {
 "西昌学院":{id:"3274441049",city:"四川",dept:"四川省",tags:[],site:"https://www.xcc.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "西南医科大学":{id:"368487",city:"四川",dept:"四川省",tags:[],site:"https://yjs.swmu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "成都中医药大学":{id:"368488",city:"四川",dept:"四川省",tags:["双一流"]},
-"川北医学院":{id:"678514",city:"四川",dept:"四川省",tags:[]},
+"川北医学院":{id:"678514",city:"四川",dept:"四川省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-678514.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "四川师范大学":{id:"368489",city:"四川",dept:"四川省",tags:[],site:"https://www.sicnu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "西华师范大学":{id:"368490",city:"四川",dept:"四川省",tags:[],site:"https://yjsy.cwnu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "绵阳师范学院":{id:"302966133",city:"四川",dept:"四川省",tags:[],site:"https://mtc.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
@@ -1902,10 +1967,10 @@ window.KY = {
 "宜宾学院":{id:"3416381895",city:"四川",dept:"四川省",tags:[],site:"https://www.yibinu.edu.cn/index.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "乐山师范学院":{id:"3274440926",city:"四川",dept:"四川省",tags:[],site:"https://www.lsnu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "西南财经大学":{id:"368491",city:"四川",dept:"教育部",tags:["双一流"],site:"http://graduate.swufe.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"成都体育学院":{id:"368492",city:"四川",dept:"四川省",tags:[]},
+"成都体育学院":{id:"368492",city:"四川",dept:"四川省",tags:[],site:"https://yjs.cdsu.edu.cn/index.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "四川音乐学院":{id:"368485",city:"四川",dept:"四川省",tags:[],site:"http://yjs.sccm.edu.cn/info/site/info?id=0515303e-abad-4de7-9539-b954d314f568",siteKind:"YJS",siteSrc:"bing+verify"},
-"西南民族大学":{id:"368477",city:"四川",dept:"国家民族事务委员会",tags:[]},
-"成都大学":{id:"368470",city:"四川",dept:"四川省",tags:[]},
+"西南民族大学":{id:"368477",city:"四川",dept:"国家民族事务委员会",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368477.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"成都大学":{id:"368470",city:"四川",dept:"四川省",tags:[],site:"https://www.cdu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "攀枝花学院":{id:"2807891970",city:"四川",dept:"四川省",tags:[],site:"https://yjs.pzhu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "四川警察学院":{id:"302981588",city:"四川",dept:"四川省",tags:[],site:"https://www.scpolicec.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "成都医学院":{id:"302982288",city:"四川",dept:"四川省",tags:[],site:"https://yjsy.cmc.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1922,8 +1987,8 @@ window.KY = {
 "贵州医科大学":{id:"368500",city:"贵州",dept:"贵州省",tags:[],site:"https://yjs.gzy.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "遵义医科大学":{id:"368499",city:"贵州",dept:"贵州省",tags:[],site:"https://grs.zmu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "贵州中医药大学":{id:"368501",city:"贵州",dept:"贵州省",tags:[],site:"https://yjs.gzy.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"贵州师范大学":{id:"368495",city:"贵州",dept:"贵州省",tags:[]},
-"遵义师范学院":{id:"3274413086",city:"贵州",dept:"贵州省",tags:[]},
+"贵州师范大学":{id:"368495",city:"贵州",dept:"贵州省",tags:[],site:"https://graduate.gznc.edu.cn/zsgz.htm",siteKind:"YJS",siteSrc:"bing+verify"},
+"遵义师范学院":{id:"3274413086",city:"贵州",dept:"贵州省",tags:[],site:"https://www.zync.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "铜仁学院":{id:"2807892212",city:"贵州",dept:"贵州省",tags:[],site:"https://www.gztrc.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "黔南民族师范学院":{id:"302968430",city:"贵州",dept:"贵州省",tags:[],site:"https://www.sgmtu.edu.cn/?ref=itotii",siteKind:"MAIN",siteSrc:"bing+verify"},
 "贵州财经大学":{id:"368498",city:"贵州",dept:"贵州省",tags:[],site:"https://yjsy.gufe.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1931,7 +1996,7 @@ window.KY = {
 "贵阳学院":{id:"2125733175",city:"贵州",dept:"贵州省",tags:[],site:"https://www.gyu.edu.cn/xxgk/xxjj.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "贵州师范学院":{id:"3274414450",city:"贵州",dept:"贵州省",tags:[],site:"https://www.gznc.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中国航天科工集团第十研究院":{id:"368496",city:"贵州",dept:"工业与信息化部",tags:[]},
-"云南大学":{id:"368520",city:"云南",dept:"云南省",tags:["双一流"]},
+"云南大学":{id:"368520",city:"云南",dept:"云南省",tags:["双一流"],site:"http://www.grs.ynu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "昆明理工大学":{id:"368512",city:"云南",dept:"云南省",tags:[],site:"https://yjs.kmust.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "云南农业大学":{id:"368517",city:"云南",dept:"云南省",tags:[],site:"https://yjs.ynau.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "西南林业大学":{id:"368516",city:"云南",dept:"云南省",tags:[],site:"https://yjsy.swfu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
@@ -1949,10 +2014,10 @@ window.KY = {
 "昆明学院":{id:"2125725192",city:"云南",dept:"云南省",tags:[],site:"https://yjs.kmu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "中国兵器科学研究院(昆明物理研究所)":{id:"368506",city:"云南",dept:"工业与信息化部",tags:[]},
 "昆明贵金属研究所":{id:"368505",city:"云南",dept:"转制科研单位",tags:[]},
-"西藏农牧大学":{id:"2107935185",city:"西藏",dept:"西藏自治区",tags:[]},
-"西藏大学":{id:"368521",city:"西藏",dept:"西藏自治区",tags:["双一流"]},
-"西藏民族大学":{id:"368522",city:"西藏",dept:"西藏自治区",tags:[]},
-"西藏藏医药大学":{id:"368523",city:"西藏",dept:"西藏自治区",tags:[]},
+"西藏农牧大学":{id:"2107935185",city:"西藏",dept:"西藏自治区",tags:[],site:"https://cbgc.scol.com.cn/news/6894816",siteKind:"MAIN",siteSrc:"bing+verify"},
+"西藏大学":{id:"368521",city:"西藏",dept:"西藏自治区",tags:["双一流"],site:"http://edu.enorth.com.cn/system/2008/02/19/002831563.shtml",siteKind:"MAIN",siteSrc:"bing+verify"},
+"西藏民族大学":{id:"368522",city:"西藏",dept:"西藏自治区",tags:[],site:"https://cbgc.scol.com.cn/home/7326494",siteKind:"YJS",siteSrc:"bing+verify"},
+"西藏藏医药大学":{id:"368523",city:"西藏",dept:"西藏自治区",tags:[],site:"https://slstnews.xjtvs.com.cn/Share/ArticleShare?ArticleId=4017303",siteKind:"MAIN",siteSrc:"bing+verify"},
 "西北大学":{id:"368552",city:"陕西",dept:"陕西省",tags:["双一流"],site:"https://yjs.nwu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "西安交通大学":{id:"368554",city:"陕西",dept:"教育部",tags:["双一流","研究生院","自划线"]},
 "西北工业大学":{id:"368555",city:"陕西",dept:"工业与信息化部",tags:["双一流","研究生院","自划线"]},
@@ -1973,8 +2038,8 @@ window.KY = {
 "宝鸡文理学院":{id:"688909399",city:"陕西",dept:"陕西省",tags:[]},
 "咸阳师范学院":{id:"3274413300",city:"陕西",dept:"陕西省",tags:[],site:"https://www.xync.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "西安外国语大学":{id:"368576",city:"陕西",dept:"陕西省",tags:[],site:"https://gs.xisu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"西北政法大学":{id:"368575",city:"陕西",dept:"陕西省",tags:[]},
-"西安体育学院":{id:"368574",city:"陕西",dept:"陕西省体育局",tags:[]},
+"西北政法大学":{id:"368575",city:"陕西",dept:"陕西省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368575.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
+"西安体育学院":{id:"368574",city:"陕西",dept:"陕西省体育局",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368574.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "西安音乐学院":{id:"368573",city:"陕西",dept:"陕西省",tags:[],site:"http://www.xacom.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "西安美术学院":{id:"368572",city:"陕西",dept:"陕西省",tags:[],site:"https://yanjiusheng.xafa.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "西安文理学院":{id:"3274413951",city:"陕西",dept:"陕西省",tags:[],site:"https://www.xawl.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
@@ -2007,22 +2072,22 @@ window.KY = {
 "中共陕西省委党校":{id:"368543",city:"陕西",dept:"陕西省",tags:[]},
 "空军工程大学":{id:"368547",city:"陕西",dept:"解放军",tags:[],site:"http://www.afeu.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "空军军医大学":{id:"368546",city:"陕西",dept:"解放军",tags:["双一流","研究生院"],site:"https://www.fmmu.edu.cn/yjsy/index.htm",siteKind:"YJS",siteSrc:"bing+verify"},
-"火箭军工程大学":{id:"368548",city:"陕西",dept:"解放军",tags:[]},
+"火箭军工程大学":{id:"368548",city:"陕西",dept:"解放军",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368548.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "武警工程大学":{id:"368540",city:"陕西",dept:"解放军",tags:[],site:"https://www.cppu.edu.cn/info/1004/1868.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "西北核技术研究所":{id:"368549",city:"陕西",dept:"解放军",tags:[]},
 "兰州大学":{id:"368587",city:"甘肃",dept:"教育部",tags:["双一流","研究生院","自划线"]},
-"兰州理工大学":{id:"368588",city:"甘肃",dept:"甘肃省",tags:[]},
+"兰州理工大学":{id:"368588",city:"甘肃",dept:"甘肃省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-368588.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "兰州交通大学":{id:"368589",city:"甘肃",dept:"甘肃省",tags:[],site:"https://www.lzjtu.edu.cn/rcpy/yjsjy.htm",siteKind:"MAIN",siteSrc:"bing+verify"},
 "甘肃农业大学":{id:"368590",city:"甘肃",dept:"甘肃省",tags:[],site:"https://yjsy.gsau.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "甘肃中医药大学":{id:"368592",city:"甘肃",dept:"甘肃省",tags:[],site:"http://www.gszy.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "西北师范大学":{id:"368593",city:"甘肃",dept:"甘肃省",tags:[]},
 "兰州城市学院":{id:"3274413379",city:"甘肃",dept:"甘肃省",tags:[]},
 "陇东学院":{id:"3274413453",city:"甘肃",dept:"甘肃省",tags:[],site:"https://www.ldxy.edu.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
-"天水师范大学":{id:"499722082",city:"甘肃",dept:"甘肃省",tags:[]},
+"天水师范大学":{id:"499722082",city:"甘肃",dept:"甘肃省",tags:[],site:"http://www.tianshui.com.cn/",siteKind:"MAIN",siteSrc:"bing+verify"},
 "河西学院":{id:"2807891193",city:"甘肃",dept:"甘肃省",tags:[],site:"http://www.hxu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "兰州财经大学":{id:"368594",city:"甘肃",dept:"甘肃省",tags:[],site:"https://yjsy.lzufe.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
 "西北民族大学":{id:"368595",city:"甘肃",dept:"国家民族事务委员会",tags:[],site:"https://yjszs.xbmu.edu.cn/",siteKind:"YJS",siteSrc:"bing+verify"},
-"甘肃政法大学":{id:"679117",city:"甘肃",dept:"甘肃省",tags:[]},
+"甘肃政法大学":{id:"679117",city:"甘肃",dept:"甘肃省",tags:[],site:"https://yz.chsi.com.cn/sch/schoolInfo--schId-679117.dhtml",siteKind:"YJS",siteSrc:"bing+verify"},
 "中国航天科技集团公司第五研究院(510所)":{id:"368582",city:"甘肃",dept:"工业与信息化部",tags:[]},
 "化工机械及自动化研究设计院":{id:"368581",city:"甘肃",dept:"甘肃省",tags:[]},
 "兰州生物制品研究所":{id:"368586",city:"甘肃",dept:"中国生物制品总公司",tags:[]},
@@ -2061,8 +2126,8 @@ window.KY = {
 (function () {
   "use strict";
   const D = window.KY;
-  const $ = (id) => document.getElementById(id);
-  const YEARS = Object.keys(D.nationalAcademic).map(Number).sort((a, b) => a - b);
+  const $ = (id) =>document.getElementById(id);
+  const YEARS = Object.keys(D.nationalAcademic).map(Number).sort((a, b) =>a - b);
   const YEAR_MIN = YEARS[0], YEAR_MAX = YEARS[YEARS.length - 1];
 
   /* ---------------- 工具 ---------------- */
@@ -2072,15 +2137,15 @@ window.KY = {
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    toastTimer = setTimeout(() =>t.classList.remove("show"), 2600);
   }
-  const num = (n) => Math.round(n);
-  const pctText = (p) => (p >= 10 ? p.toFixed(0) : p.toFixed(1)) + "%";
+  const num = (n) =>Math.round(n);
+  const pctText = (p) =>(p >= 10 ? p.toFixed(0) : p.toFixed(1)) + "%";
   function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    return String(s == null ? "": s).replace(/[&<>"']/g, (c) =>({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   }
-  const bing = (qs) => "https://www.bing.com/search?q=" + encodeURIComponent(qs);
-  const baidu = (qs) => "https://www.baidu.com/s?wd=" + encodeURIComponent(qs);
+  const bing = (qs) =>"https://www.bing.com/search?q="+ encodeURIComponent(qs);
+  const baidu = (qs) =>"https://www.baidu.com/s?wd="+ encodeURIComponent(qs);
 
   /* ============================================================
      一、本地资料库（经验入库 / 优先调用）
@@ -2095,14 +2160,14 @@ window.KY = {
   function dbSave(list) { try { localStorage.setItem(DB_KEY, JSON.stringify(list)); } catch (e) { toast("本地存储写入失败"); } }
   function dbAdd(rec) {
     const list = dbLoad();
-    rec.id = "r" + Date.now() + Math.floor(Math.random() * 1000);
+    rec.id = "r"+ Date.now() + Math.floor(Math.random() * 1000);
     rec.addedAt = new Date().toISOString();
     rec.auth = DB_AUTH[rec.source] != null ? DB_AUTH[rec.source] : 0.6;
     list.unshift(rec);
     dbSave(list);
     return rec;
   }
-  function dbRemove(id) { dbSave(dbLoad().filter((r) => r.id !== id)); }
+  function dbRemove(id) { dbSave(dbLoad().filter((r) =>r.id !== id)); }
 
   /* 本地命中：学校与专业口径都必须一致，避免跨校串数据 */
   function localHits(q) {
@@ -2113,19 +2178,19 @@ window.KY = {
     const si = schoolInfo(q);
     const qSchool = si ? si.name : "";
     const disc = q.discipline ? q.discipline.name : "";
-    const tplKeys = q.tpl ? q.tpl.keys.map((k) => k.toLowerCase()) : [];
+    const tplKeys = q.tpl ? q.tpl.keys.map((k) =>k.toLowerCase()) : [];
     const scored = [];
-    list.forEach((r) => {
+    list.forEach((r) =>{
       /* (1) 学校必须一致：记录填了学校时，要求查询中出现该校，或与识别出的院校相同 */
       if (r.school) {
-        const inRaw = raw.indexOf(r.school) > -1;
+        const inRaw = raw.indexOf(r.school) >-1;
         const sameAsQuery = qSchool && r.school === qSchool;
         if (!inRaw && !sameAsQuery) return;
       }
       /* (2) 专业 / 学科至少命中一项，避免同校不同专业误用 */
       let subject = 0;
-      if (r.major && r.major.length >= 2 && raw.indexOf(r.major) > -1) subject += 30;
-      if (tplKeys.length && tplKeys.some((k) => lowerRaw.indexOf(k) > -1)) subject += 25;
+      if (r.major && r.major.length >= 2 && raw.indexOf(r.major) >-1) subject += 30;
+      if (tplKeys.length && tplKeys.some((k) =>lowerRaw.indexOf(k) >-1)) subject += 25;
       if (r.discipline && disc && r.discipline === disc) subject += 18;
       if (subject === 0) return;
       /* (3) 年份：命中同年加分，不同年降权（仍可作参考） */
@@ -2134,8 +2199,8 @@ window.KY = {
       else if (r.year) s -= 12;
       scored.push({ r: r, s: s });
     });
-    scored.sort((a, b) => (b.s - a.s) || ((b.r.auth || 0) - (a.r.auth || 0)));
-    return scored.map((x) => x.r);
+    scored.sort((a, b) =>(b.s - a.s) || ((b.r.auth || 0) - (a.r.auth || 0)));
+    return scored.map((x) =>x.r);
   }
 
   /* ============================================================
@@ -2144,9 +2209,9 @@ window.KY = {
   function findDiscipline(text) {
     const t = (text || "").toLowerCase();
     let best = null;
-    D.disciplines.forEach((d) => {
-      d.aliases.forEach((a) => {
-        if (t.indexOf(a.toLowerCase()) > -1 && (!best || a.length > best.alias.length)) best = { discipline: d, alias: a };
+    D.disciplines.forEach((d) =>{
+      d.aliases.forEach((a) =>{
+        if (t.indexOf(a.toLowerCase()) >-1 && (!best || a.length >best.alias.length)) best = { discipline: d, alias: a };
       });
     });
     return best ? best.discipline : null;
@@ -2154,16 +2219,16 @@ window.KY = {
   function findMajorTemplate(text) {
     const t = (text || "").toLowerCase();
     let best = null;
-    D.majorSubjects.forEach((m) => {
-      m.keys.forEach((k) => {
-        if (t.indexOf(k.toLowerCase()) > -1 && (!best || k.length > best.k.length)) best = { tpl: m, k: k };
+    D.majorSubjects.forEach((m) =>{
+      m.keys.forEach((k) =>{
+        if (t.indexOf(k.toLowerCase()) >-1 && (!best || k.length >best.k.length)) best = { tpl: m, k: k };
       });
     });
     return best ? best.tpl : null;
   }
   function detectTier(text) {
     const t = text || "";
-    const hit = (arr) => arr.some((s) => t.indexOf(s) > -1);
+    const hit = (arr) =>arr.some((s) =>t.indexOf(s) >-1);
     if (hit(D.selfLineSchools)) return "selfLine";
     if (hit(D.tier985Extra)) return "c985";
     if (hit(D.tier211)) return "c211";
@@ -2177,11 +2242,11 @@ window.KY = {
     const raw = (q && q.raw) || "";
     const names = Object.keys(D.schools);
     let found = null;
-    names.forEach((n) => { if (raw.indexOf(n) > -1 && (!found || n.length > found.length)) found = n; });
+    names.forEach((n) =>{ if (raw.indexOf(n) >-1 && (!found || n.length >found.length)) found = n; });
     if (found) return Object.assign({ name: found }, D.schools[found]);
     for (let i = 0; i < names.length; i++) {
       const al = (D.schools[names[i]].alias || "").split("/").filter(Boolean);
-      if (al.some((a) => a.length >= 2 && raw.indexOf(a) > -1)) return Object.assign({ name: names[i] }, D.schools[names[i]]);
+      if (al.some((a) =>a.length >= 2 && raw.indexOf(a) >-1)) return Object.assign({ name: names[i] }, D.schools[names[i]]);
     }
     /* 兜底：研招网全国院校库全量招生单位（936 个，含高校与科研院所）
        仅登记名录与行政信息（所在地/主管部门/特征）——官方网址未经逐一核验故留空，
@@ -2191,7 +2256,7 @@ window.KY = {
       let hit = null;
       for (let i = 0; i < all.length; i++) {
         const n = all[i];
-        if (n.length >= 3 && raw.indexOf(n) > -1 && (!hit || n.length > hit.length)) hit = n;
+        if (n.length >= 3 && raw.indexOf(n) >-1 && (!hit || n.length >hit.length)) hit = n;
       }
       if (hit) {
         const a = D.schoolsAll[hit] || {};
@@ -2220,7 +2285,7 @@ window.KY = {
      三、内置数据取值
      ============================================================ */
   function nearestYear(year) {
-    if (YEARS.indexOf(year) > -1) return year;
+    if (YEARS.indexOf(year) >-1) return year;
     return year < YEAR_MIN ? YEAR_MIN : YEAR_MAX;
   }
   function estimateSingle(total) {
@@ -2234,21 +2299,21 @@ window.KY = {
     let total = row[disciplineName];
     if (total == null) total = row["工学"] || 273;
     const est = estimateSingle(total);
-    return { total: total, s1: est.s1, s2: est.s2, year: y, exact: YEARS.indexOf(year) > -1 };
+    return { total: total, s1: est.s1, s2: est.s2, year: y, exact: YEARS.indexOf(year) >-1 };
   }
   function series(disciplineName) {
     if (!disciplineName) return [];
-    return YEARS.map((y) => ({ year: y, total: D.nationalAcademic[y][disciplineName] })).filter((x) => x.total != null);
+    return YEARS.map((y) =>({ year: y, total: D.nationalAcademic[y][disciplineName] })).filter((x) =>x.total != null);
   }
   function jointLine(q) {
-    const probe = ((q.tpl && q.tpl.title) || "") + " " + (q.raw || "");
+    const probe = ((q.tpl && q.tpl.title) || "") + ""+ (q.raw || "");
     const isMBA = /MBA|工商管理|公共管理|工程管理|旅游管理|图书情报|mba/i.test(probe) || !/会计|审计/.test(probe);
     const grp = isMBA ? D.jointLine.MBA : D.jointLine.MPAcc;
     const y = nearestYear(q.year);
     const row = grp[y] || grp[2024];
     return {
-      total: row[0], s1: row[1], s2: row[2], year: y, exact: YEARS.indexOf(q.year) > -1,
-      group: isMBA ? "管理类联考（MBA/MPA/MEM 等）" : "管理类联考（会计/审计）"
+      total: row[0], s1: row[1], s2: row[2], year: y, exact: YEARS.indexOf(q.year) >-1,
+      group: isMBA ? "管理类联考（MBA/MPA/MEM 等）": "管理类联考（会计/审计）"
     };
   }
 
@@ -2256,47 +2321,47 @@ window.KY = {
      四、置信度引擎
      ============================================================ */
   const FW = { auth: 0.35, rec: 0.2, agree: 0.25, cons: 0.2 };
-  const FACTOR_LABEL = { auth: "来源权威度", rec: "年份接近度", agree: "样本一致性", cons: "与国家线一致性" };
-  const scoreOf = (f) => FW.auth * f.auth + FW.rec * f.rec + FW.agree * f.agree + FW.cons * f.cons;
+  const FACTOR_LABEL = { auth: "来源权威度", rec: "年份接近度", agree: "样本一致性", cons: "与国家线一致性"};
+  const scoreOf = (f) =>FW.auth * f.auth + FW.rec * f.rec + FW.agree * f.agree + FW.cons * f.cons;
 
   function softmax(scores, temp) {
     const mx = Math.max.apply(null, scores);
-    const ex = scores.map((s) => Math.exp((s - mx) / temp));
-    const sum = ex.reduce((a, b) => a + b, 0);
-    return ex.map((v) => (v / sum) * 100);
+    const ex = scores.map((s) =>Math.exp((s - mx) / temp));
+    const sum = ex.reduce((a, b) =>a + b, 0);
+    return ex.map((v) =>(v / sum) * 100);
   }
 
   function buildConclusions(q) {
     const nl = nationalLine(q.discipline && q.discipline.name, q.year);
     if (!nl) return null;
 
-    const zone = q.zone === "B" ? D.bZoneRule : { totalDrop: 0, s1Drop: 0, s2Drop: 0 };
+    const zone = q.zone === "B"? D.bZoneRule : { totalDrop: 0, s1Drop: 0, s2Drop: 0 };
     const jl = q.tpl && q.tpl.total === 300 ? jointLine(q) : null;
     let base, band, refLine, refLabel;
     if (jl) {
-      base = Math.round(jl.total - (q.zone === "B" ? 10 : 0));
-      band = q.tier === "selfLine" ? [0, 28] : q.tier === "c985" ? [0, 16] : q.tier === "c211" ? [0, 10] : [0, 6];
+      base = Math.round(jl.total - (q.zone === "B"? 10 : 0));
+      band = q.tier === "selfLine"? [0, 28] : q.tier === "c985"? [0, 16] : q.tier === "c211"? [0, 10] : [0, 6];
       refLine = base;
-      refLabel = jl.group + "国家线（" + jl.year + "）· 300分制";
+      refLabel = jl.group + "国家线（"+ jl.year + "）· 300分制";
     } else {
       base = nl.total - zone.totalDrop;
       band = D.premium[q.tier] || D.premium.unknown;
       refLine = base;
-      refLabel = (q.discipline ? q.discipline.name : "参考学科") + "国家线（" + nl.year + "）· " + (q.zone === "B" ? "B区" : "A区");
+      refLabel = (q.discipline ? q.discipline.name : "参考学科") + "国家线（"+ nl.year + "）· "+ (q.zone === "B"? "B区": "A区");
     }
     const lo = Math.round(base + band[0]);
     const hi = Math.round(base + band[1]);
     const mid = Math.round((lo + hi) / 2);
-    const vol = q.tier === "selfLine" ? 12 : q.tier === "c985" ? 6 : q.tier === "c211" ? 3 : 0;
+    const vol = q.tier === "selfLine"? 12 : q.tier === "c985"? 6 : q.tier === "c211"? 3 : 0;
 
     const raw = [
       { value: mid, range: [mid - 5, mid + 8], rc: "var(--ok)", factors: { auth: 88, rec: 90, agree: 76 - vol, cons: 92 } },
       { value: hi, range: [hi - 4, hi + 12], rc: "var(--accent)", factors: { auth: 74, rec: 84, agree: 40 + vol, cons: 66 } },
       { value: lo, range: [lo - 8, lo + 3], rc: "var(--text-dim2)", factors: { auth: 70, rec: 82, agree: 35 + vol, cons: 64 } }
     ];
-    raw.forEach((r) => (r.score = scoreOf(r.factors)));
-    const probs = softmax(raw.map((r) => r.score), 18);
-    raw.forEach((r, i) => (r.prob = probs[i]));
+    raw.forEach((r) =>(r.score = scoreOf(r.factors)));
+    const probs = softmax(raw.map((r) =>r.score), 18);
+    raw.forEach((r, i) =>(r.prob = probs[i]));
 
     const titles = ["最可能结论 · 主流口径", "第二可能 · 偏高考量", "第三可能 · 偏保守考量"];
     const desc = [
@@ -2308,7 +2373,7 @@ window.KY = {
     return {
       national: nl, zone: zone, band: band, base: base,
       baseline: refLine, baselineLabel: refLabel, localUsed: null,
-      candidates: raw.map((r, i) => ({
+      candidates: raw.map((r, i) =>({
         rank: i + 1, title: titles[i], value: r.value, range: r.range,
         prob: r.prob, rc: r.rc, desc: desc[i], factors: r.factors, score: r.score, local: null
       }))
@@ -2323,7 +2388,7 @@ window.KY = {
     a.value = Number(top.total);
     a.range = [Number(top.total) - 2, Number(top.total) + 2];
     a.title = "最可能结论 · 本机已记录";
-    a.desc = "直接调用本机已记录的「" + (top.source || "经验数据") + "」（权威度 " +
+    a.desc = "直接调用本机已记录的「"+ (top.source || "经验数据") + "」（权威度 "+
       Math.round((top.auth || 0.6) * 100) + "）。已核实的本地数据优先于模型估算。";
     a.factors = {
       auth: Math.round((top.auth || 0.6) * 100),
@@ -2332,9 +2397,9 @@ window.KY = {
       cons: 94
     };
     a.local = top;
-    concl.candidates.forEach((c) => (c.score = scoreOf(c.factors)));
-    const probs = softmax(concl.candidates.map((c) => c.score), 18);
-    concl.candidates.forEach((c, i) => (c.prob = probs[i]));
+    concl.candidates.forEach((c) =>(c.score = scoreOf(c.factors)));
+    const probs = softmax(concl.candidates.map((c) =>c.score), 18);
+    concl.candidates.forEach((c, i) =>(c.prob = probs[i]));
     concl.localUsed = top;
     return concl;
   }
@@ -2347,47 +2412,47 @@ window.KY = {
     const year = q.year;
     const rows = [];
     if (si) {
-      if (si.grad) rows.push({ name: si.name + " · 研究生院官网", meta: si.grad + "（" + si.city + "）", url: si.grad, tag: "官网" });
-      if (si.adm) rows.push({ name: si.name + " · 研究生招生网", meta: si.adm, url: si.adm, tag: "官网" });
+      if (si.grad) rows.push({ name: si.name + "· 研究生院官网", meta: si.grad + "（"+ si.city + "）", url: si.grad, tag: "官网"});
+      if (si.adm) rows.push({ name: si.name + "· 研究生招生网", meta: si.adm, url: si.adm, tag: "官网"});
       if (!si.grad && !si.adm && si.home) rows.push({
-        name: si.name + " · 学校主页（已核验）",
+        name: si.name + "· 学校主页（已核验）",
         meta: si.home + "（已核验为该单位官网首页；研究生院/招生信息请在该站内查找）",
         url: si.home, tag: "官网"
       });
       if (!si.grad && !si.adm && !si.home) rows.push({
-        name: si.name + " · 研招网院校库主页",
-        meta: "已收录该招生单位名录（所在地：" + (si.city || "—") + (si.dept ? "；主管部门：" + si.dept : "") +
+        name: si.name + "· 研招网院校库主页",
+        meta: "已收录该招生单位名录（所在地："+ (si.city || "—") + (si.dept ? "；主管部门："+ si.dept : "") +
           "）。研招网未提供其直接官网跳转时，请从院校库页面进入官方公告。",
-        url: si.yzId ? ("https://yz.chsi.com.cn/sch/schoolInfo--schId-" + si.yzId + ".dhtml") : "https://yz.chsi.com.cn/sch/",
+        url: si.yzId ? ("https://yz.chsi.com.cn/sch/schoolInfo--schId-"+ si.yzId + ".dhtml") : "https://yz.chsi.com.cn/sch/",
         tag: "官方"
       });
       rows.push({
-        name: "检索：" + si.name + " " + year + " 年硕士研究生复试分数线",
+        name: "检索："+ si.name + ""+ year + "年硕士研究生复试分数线",
         meta: "分数线公告通常在官网「招生信息 / 复试录取」栏目，按年份查找",
-        url: bing(si.name + " " + year + " 硕士研究生 复试分数线 官网"), tag: "检索"
+        url: bing(si.name + ""+ year + "硕士研究生 复试分数线 官网"), tag: "检索"
       });
     } else if (q.raw) {
       rows.push({
-        name: "检索：" + q.raw + " " + year + " 年复试分数线",
+        name: "检索："+ q.raw + ""+ year + "年复试分数线",
         meta: "未识别到具体院校，可用关键词直接检索",
-        url: bing(q.raw + " " + year + " 考研 复试分数线"), tag: "检索"
+        url: bing(q.raw + ""+ year + "考研 复试分数线"), tag: "检索"
       });
     }
-    D.yanzhaoPortals.forEach((p) => rows.push({ name: p.name, meta: p.url, url: p.url, tag: "官方" }));
+    D.yanzhaoPortals.forEach((p) =>rows.push({ name: p.name, meta: p.url, url: p.url, tag: "官方"}));
     return { school: si, rows: rows };
   }
 
   function renderOfficial(q) {
     const info = officialLinks(q);
-    return '<div class="panel"><h2 class="panel-title">🏛️ 官方渠道 · 研究生院官网</h2>' +
-      '<p class="panel-sub">' +
+    return '<div class="panel"><h2 class="panel-title">官方渠道 · 研究生院官网</h2>'+
+      '<p class="panel-sub">'+
       (info.school
-        ? "已识别院校：<b>" + esc(info.school.name) + "</b>。以下为该校研究生院 / 招生网入口，以及该年份分数线公告的检索入口。"
+        ? "已识别院校：<b>"+ esc(info.school.name) + "</b>。以下为该校研究生院 / 招生网入口，以及该年份分数线公告的检索入口。"
         : "未识别到具体院校。以下为官方权威入口，可先用研招网院校库定位目标学校官网。") +
-      '</p><div class="links">' +
+      '</p><div class="links">'+
       info.rows.map((r) =>
-        '<div class="link-row"><div><div class="lk-name">' + esc(r.name) + '</div><div class="lk-meta">' + esc(r.meta) + '</div></div>' +
-        '<a class="btn btn-sm btn-out" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.tag) + ' ↗</a></div>'
+        '<div class="link-row"><div><div class="lk-name">'+ esc(r.name) + '</div><div class="lk-meta">'+ esc(r.meta) + '</div></div>'+
+        '<a class="btn btn-sm btn-out"href="'+ esc(r.url) + '"target="_blank"rel="noopener noreferrer">'+ esc(r.tag) + '↗</a></div>'
       ).join("") +
       '</div><details><summary>关于官网链接</summary><p>院校官网地址为公开整理，可能因学校改版而变更；若无法打开，请使用「研招网 · 院校库」或上方检索链接。各年复试分数线公告一般发布在研究生院官网的「招生信息 / 硕士招生 / 复试录取」栏目。</p></details></div>';
   }
@@ -2397,38 +2462,38 @@ window.KY = {
      ============================================================ */
   function renderQuerySummary(q, nl, src) {
     const chips = [];
-    chips.push('<span class="badge badge-blue">关键词：' + esc(q.raw || "未指定") + "</span>");
-    chips.push('<span class="badge">学科门类：' + esc(q.discipline ? q.discipline.name + "（" + q.discipline.code + "）" : "未识别，按工学参考") + "</span>");
-    chips.push('<span class="badge">学位类型：' + (q.type === "professional" ? "专业学位" : "学术学位") + "</span>");
-    chips.push('<span class="badge">地区：' + (q.zone === "B" ? "B区" : "A区") + "</span>");
-    chips.push('<span class="badge">年份：' + q.year + (nl && !nl.exact ? "（参考最近可得年份 " + nl.year + "）" : "") + "</span>");
-    chips.push('<span class="badge badge-amber">院校层次：' + esc(D.tierLabel[q.tier]) + "</span>");
+    chips.push('<span class="badge badge-blue">关键词：'+ esc(q.raw || "未指定") + "</span>");
+    chips.push('<span class="badge">学科门类：'+ esc(q.discipline ? q.discipline.name + "（"+ q.discipline.code + "）": "未识别，按工学参考") + "</span>");
+    chips.push('<span class="badge">学位类型：'+ (q.type === "professional"? "专业学位": "学术学位") + "</span>");
+    chips.push('<span class="badge">地区：'+ (q.zone === "B"? "B区": "A区") + "</span>");
+    chips.push('<span class="badge">年份：'+ q.year + (nl && !nl.exact ? "（参考最近可得年份 "+ nl.year + "）": "") + "</span>");
+    chips.push('<span class="badge badge-amber">院校层次：'+ esc(D.tierLabel[q.tier]) + "</span>");
     const srcBadge = src === "local"
-      ? '<span class="src-badge local">✅ 命中本机已记录数据</span>'
-      : '<span class="src-badge builtin">📦 内置参考库估算（该校该专业暂无已收录数据）</span>';
-    return '<div class="q-summary">' + chips.join("") + "</div><div style=\"margin-top:10px\">" + srcBadge + "</div>";
+      ? '<span class="src-badge local">命中本机已记录数据</span>'
+      : '<span class="src-badge builtin">内置参考库估算（该校该专业暂无已收录数据）</span>';
+    return '<div class="q-summary">'+ chips.join("") + "</div><div style=\"margin-top:10px\">"+ srcBadge + "</div>";
   }
 
   function renderConclusions(concl) {
-    let html = '<div class="panel">' +
-      '<h2 class="panel-title">🎯 结论候选（按可信度排序）</h2>' +
-      '<p class="panel-sub">在多种网络说法中筛选出的概率排序；百分比为启发式可信度评分，非官方概率。</p>' +
+    let html = '<div class="panel">'+
+      '<h2 class="panel-title">结论候选（按可信度排序）</h2>'+
+      '<p class="panel-sub">在多种网络说法中筛选出的概率排序；百分比为启发式可信度评分，非官方概率。</p>'+
       '<div class="conclusions">';
-    concl.candidates.forEach((c) => {
+    concl.candidates.forEach((c) =>{
       const p = Math.max(2, Math.min(99, c.prob));
-      html += '<article class="conc rank-' + c.rank + '">' +
-        '<div class="ring" style="--p:' + p + ';--rc:' + c.rc + '">' +
-          '<div class="ring-inner"><div class="ring-num">' + pctText(p).replace("%", "") + '<small>%</small></div>' +
-          '<div class="ring-cap">真实可能性</div></div></div>' +
-        '<div class="conc-body">' +
-          '<span class="badge ' + (c.rank === 1 ? "badge-green" : "badge-blue") + '">第 ' + c.rank + ' 可能</span>' +
-          "<h3>" + esc(c.title) + "</h3>" +
-          '<div class="conc-value">总分 ' + c.value + ' <span class="unit">分左右（初试，估）</span></div>' +
-          '<p>区间参考：' + c.range[0] + " ~ " + c.range[1] + " 分。" + esc(c.desc) + "</p>" +
-          (c.local && c.local.url ? '<p class="ev-meta">来源网址：<a href="' + esc(c.local.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.local.url) + "</a></p>" : "") +
-          '<div class="factor-bars">' +
+      html += '<article class="conc rank-'+ c.rank + '">'+
+        '<div class="ring"style="--p:'+ p + ';--rc:'+ c.rc + '">'+
+          '<div class="ring-inner"><div class="ring-num">'+ pctText(p).replace("%", "") + '<small>%</small></div>'+
+          '<div class="ring-cap">真实可能性</div></div></div>'+
+        '<div class="conc-body">'+
+          '<span class="badge '+ (c.rank === 1 ? "badge-green": "badge-blue") + '">第 '+ c.rank + '可能</span>'+
+          "<h3>"+ esc(c.title) + "</h3>"+
+          '<div class="conc-value">总分 '+ c.value + '<span class="unit">分左右（初试，估）</span></div>'+
+          '<p>区间参考：'+ c.range[0] + "~ "+ c.range[1] + "分。"+ esc(c.desc) + "</p>"+
+          (c.local && c.local.url ? '<p class="ev-meta">来源网址：<a href="'+ esc(c.local.url) + '"target="_blank"rel="noopener noreferrer">'+ esc(c.local.url) + "</a></p>": "") +
+          '<div class="factor-bars">'+
             Object.keys(FACTOR_LABEL).map((k) =>
-              '<div class="factor"><span>' + FACTOR_LABEL[k] + '</span><div class="bar"><i style="width:' + c.factors[k] + '%"></i></div><span>' + c.factors[k] + "</span></div>"
+              '<div class="factor"><span>'+ FACTOR_LABEL[k] + '</span><div class="bar"><i style="width:'+ c.factors[k] + '%"></i></div><span>'+ c.factors[k] + "</span></div>"
             ).join("") +
           "</div></div></article>";
     });
@@ -2440,23 +2505,23 @@ window.KY = {
     let rows = [], total = 500;
     if (q.tpl) {
       total = q.tpl.total;
-      rows = q.tpl.subs.map((s) => ({ code: s.code, name: s.name, full: s.full, kind: "—" }));
+      rows = q.tpl.subs.map((s) =>({ code: s.code, name: s.name, full: s.full, kind: "—"}));
     } else {
       const name = q.discipline ? q.discipline.name : "工学";
       rows = (D.subjects[name] || D.subjects["工学"]).slice();
     }
     const nl = q.tpl && q.tpl.total === 300 ? jointLine(q) : nationalLine(q.discipline && q.discipline.name, q.year);
-    const html = '<div class="panel">' +
-      '<h2 class="panel-title">📚 考试科目与各科分数要求</h2>' +
-      '<p class="panel-sub">初试满分合计 ' + total + " 分。单科线为估算值（满分100 与 满分&gt;100 分别划线），实际以招生简章为准。</p>" +
-      '<div class="table-wrap"><table><thead><tr><th>科目代码</th><th>科目名称</th><th>满分</th><th>类型</th><th>单科线(估)</th></tr></thead><tbody>' +
-      rows.map((r) => {
-        const line = r.full >= 100 && r.full !== 100 ? "≈" + (nl ? nl.s2 : "—")
-          : r.full === 100 ? "≈" + (nl ? nl.s1 : "—") : "—";
-        return '<tr><td class="mono">' + esc(r.code) + "</td><td>" + esc(r.name) + '</td><td class="num">' + r.full + "</td><td>" + esc(r.kind || "—") + '</td><td class="num">' + line + "</td></tr>";
+    const html = '<div class="panel">'+
+      '<h2 class="panel-title">考试科目与各科分数要求</h2>'+
+      '<p class="panel-sub">初试满分合计 '+ total + "分。单科线为估算值（满分100 与 满分&gt;100 分别划线），实际以招生简章为准。</p>"+
+      '<div class="table-wrap"><table><thead><tr><th>科目代码</th><th>科目名称</th><th>满分</th><th>类型</th><th>单科线(估)</th></tr></thead><tbody>'+
+      rows.map((r) =>{
+        const line = r.full >= 100 && r.full !== 100 ? "≈"+ (nl ? nl.s2 : "—")
+          : r.full === 100 ? "≈"+ (nl ? nl.s1 : "—") : "—";
+        return '<tr><td class="mono">'+ esc(r.code) + "</td><td>"+ esc(r.name) + '</td><td class="num">'+ r.full + "</td><td>"+ esc(r.kind || "—") + '</td><td class="num">'+ line + "</td></tr>";
       }).join("") +
-      "</tbody></table></div>" +
-      '<details><summary>国家线单科要求说明</summary><p>考研单科线分两类：满分 100 分的科目（政治、外语）和满分大于 100 分的科目（数学、专业课）。任一单科未过线，总分再高也不能录取，这是最常见的“踩坑”点。</p></details>' +
+      "</tbody></table></div>"+
+      '<details><summary>国家线单科要求说明</summary><p>考研单科线分两类：满分 100 分的科目（政治、外语）和满分大于 100 分的科目（数学、专业课）。任一单科未过线，总分再高也不能录取，这是最常见的“踩坑”点。</p></details>'+
       "</div>";
     return html;
   }
@@ -2464,39 +2529,39 @@ window.KY = {
   function renderHistory(q) {
     const s = series(q.discipline && q.discipline.name);
     if (!s.length) return "";
-    const rows = s.slice().reverse().map((item, i, arr) => {
+    const rows = s.slice().reverse().map((item, i, arr) =>{
       const prev = arr[i + 1];
       let diff = "—", cls = "trend-flat";
       if (prev) {
         const d = item.total - prev.total;
-        diff = (d > 0 ? "+" : "") + d;
-        cls = d > 0 ? "trend-up" : d < 0 ? "trend-down" : "trend-flat";
+        diff = (d >0 ? "+": "") + d;
+        cls = d >0 ? "trend-up": d < 0 ? "trend-down": "trend-flat";
       }
       const est = estimateSingle(item.total);
-      const hl = item.year === nearestYear(q.year) ? ' style="background:#eef4ff"' : "";
-      return '<tr' + hl + '><td class="num">' + item.year + '</td><td class="num"><b>' + item.total + '</b></td><td class="num">' + est.s1 + '</td><td class="num">' + est.s2 + '</td><td class="' + cls + '">' + diff + "</td></tr>";
+      const hl = item.year === nearestYear(q.year) ? 'style="background:#eef4ff"': "";
+      return '<tr'+ hl + '><td class="num">'+ item.year + '</td><td class="num"><b>'+ item.total + '</b></td><td class="num">'+ est.s1 + '</td><td class="num">'+ est.s2 + '</td><td class="'+ cls + '">'+ diff + "</td></tr>";
     }).join("");
-    return '<div class="panel">' +
-      '<h2 class="panel-title">📈 历年国家线（' + esc(q.discipline ? q.discipline.name : "工学") + " · A区 · 学硕总分）</h2>" +
-      '<p class="panel-sub">共覆盖 ' + s.length + " 个年份（" + YEAR_MIN + "–" + YEAR_MAX + "）：其中 2003–2018 为历史整理参考值，2019 年后为重点校核年份。高亮行为查询年份对应参考年，表格可上下滚动。</p>" +
-      '<div class="table-wrap"><div class="table-scroll"><table><thead><tr><th>年份</th><th>总分线</th><th>单科(满分100)估</th><th>单科(满分&gt;100)估</th><th>同比</th></tr></thead><tbody>' + rows + "</tbody></table></div></div></div>";
+    return '<div class="panel">'+
+      '<h2 class="panel-title">历年国家线（'+ esc(q.discipline ? q.discipline.name : "工学") + "· A区 · 学硕总分）</h2>"+
+      '<p class="panel-sub">共覆盖 '+ s.length + "个年份（"+ YEAR_MIN + "–"+ YEAR_MAX + "）：其中 2003–2018 为历史整理参考值，2019 年后为重点校核年份。高亮行为查询年份对应参考年，表格可上下滚动。</p>"+
+      '<div class="table-wrap"><div class="table-scroll"><table><thead><tr><th>年份</th><th>总分线</th><th>单科(满分100)估</th><th>单科(满分&gt;100)估</th><th>同比</th></tr></thead><tbody>'+ rows + "</tbody></table></div></div></div>";
   }
 
   function renderChart(q) {
     const s = series(q.discipline && q.discipline.name);
     if (!s.length) return "";
-    const max = Math.max.apply(null, s.map((x) => x.total)) + 15;
-    const min = Math.min.apply(null, s.map((x) => x.total)) - 15;
+    const max = Math.max.apply(null, s.map((x) =>x.total)) + 15;
+    const min = Math.min.apply(null, s.map((x) =>x.total)) - 15;
     const span = max - min || 1;
     const target = nearestYear(q.year);
-    const bars = s.map((item) => {
+    const bars = s.map((item) =>{
       const h = Math.round(((item.total - min) / span) * 100);
-      const best = item.year === target ? " best" : "";
-      return '<div class="col"><div class="bar-val">' + item.total + '</div><div class="stack"><div class="bar-fill' + best + '" style="height:' + Math.max(8, h) + '%"></div></div><div class="bar-lbl">' + item.year + "</div></div>";
+      const best = item.year === target ? "best": "";
+      return '<div class="col"><div class="bar-val">'+ item.total + '</div><div class="stack"><div class="bar-fill'+ best + '"style="height:'+ Math.max(8, h) + '%"></div></div><div class="bar-lbl">'+ item.year + "</div></div>";
     }).join("");
-    return '<div class="panel"><h2 class="panel-title">📊 分数趋势可视化</h2>' +
-      '<p class="panel-sub">绿色柱为查询年份参考值；横向滑动可查看 ' + s.length + ' 年完整走势。</p>' +
-      '<div class="chart-wrap"><div class="chart">' + bars + "</div></div></div>";
+    return '<div class="panel"><h2 class="panel-title">分数趋势可视化</h2>'+
+      '<p class="panel-sub">绿色柱为查询年份参考值；横向滑动可查看 '+ s.length + '年完整走势。</p>'+
+      '<div class="chart-wrap"><div class="chart">'+ bars + "</div></div></div>";
   }
 
   function renderAnalysis(q, concl) {
@@ -2509,66 +2574,66 @@ window.KY = {
     const s = series(q.discipline && q.discipline.name);
     const last = s[s.length - 1], prev = s[s.length - 2];
     const chg = prev ? last.total - prev.total : 0;
-    const trendTxt = chg > 5 ? "近一年明显上涨" : chg > 0 ? "近一年小幅上涨" : chg < -5 ? "近一年明显回落" : chg < 0 ? "近一年小幅回落" : "近一年基本持平";
+    const trendTxt = chg >5 ? "近一年明显上涨": chg >0 ? "近一年小幅上涨": chg < -5 ? "近一年明显回落": chg < 0 ? "近一年小幅回落": "近一年基本持平";
 
     const stats = [
-      { k: concl.baselineLabel || ("该学科国家线（" + nl.year + "）"), v: baseline, u: "分", s: q.zone === "B" ? "B区 · 国家线基准" : "A区 · 国家线基准" },
-      { k: "院校预估线（中位）", v: best.value, u: "分", s: concl.localUsed ? "本机已记录数据" : "第1可能结论" },
-      { k: "高出国家线", v: "+" + gap, u: "分", s: "院校溢价幅度" },
-      { k: "建议安全目标分", v: target, u: "分", s: "在预估线基础上 +5% 余量" }
+      { k: concl.baselineLabel || ("该学科国家线（"+ nl.year + "）"), v: baseline, u: "分", s: q.zone === "B"? "B区 · 国家线基准": "A区 · 国家线基准"},
+      { k: "院校预估线（中位）", v: best.value, u: "分", s: concl.localUsed ? "本机已记录数据": "第1可能结论"},
+      { k: "高出国家线", v: "+"+ gap, u: "分", s: "院校溢价幅度"},
+      { k: "建议安全目标分", v: target, u: "分", s: "在预估线基础上 +5% 余量"}
     ];
     const risks = [];
-    risks.push("单科线风险：满分100分科目须达到 ≈" + single.s1 + " 分，满分大于100分科目须达到 ≈" + single.s2 + " 分，任一不过线即无法进入复试。");
+    risks.push("单科线风险：满分100分科目须达到 ≈"+ single.s1 + "分，满分大于100分科目须达到 ≈"+ single.s2 + "分，任一不过线即无法进入复试。");
     if (q.tier === "selfLine") risks.push("报考 34 所自划线院校：校线仅为基本门槛，学院复试线通常再高一档（计算机、金融等热门专业尤为明显）。");
-    if (trendTxt.indexOf("上涨") > -1) risks.push("该学科处于上行周期，建议按上浮后的分数备目标，避免压线。");
+    if (trendTxt.indexOf("上涨") >-1) risks.push("该学科处于上行周期，建议按上浮后的分数备目标，避免压线。");
     if (!concl.localUsed) risks.push("当前结论由模型估算得出，未收录该校官方数据。建议用下方「实时检索」链接核实官方分数线。");
     risks.push("数据来源差异大：院校官网口径与培训机构统计常相差 10–30 分，务必以报考院校研究生院官网公布文件为准。");
 
-    return '<div class="panel"><h2 class="panel-title">🧮 分数分析</h2>' +
-      '<p class="panel-sub">基于国家线基准 + 院校层次修正的定量分析。</p>' +
-      '<div class="analysis-grid">' +
-      stats.map((x) => '<div class="stat"><div class="k">' + esc(x.k) + '</div><div class="v">' + x.v + " <small>" + x.u + '</small></div><div class="k">' + esc(x.s) + "</div></div>").join("") +
-      "</div><ul class=\"notes\"><li>趋势判断：该学科国家线" + trendTxt + "（最近两年 " + prev.total + " → " + last.total + " 分）。</li>" +
-      risks.map((r) => "<li>" + esc(r) + "</li>").join("") + "</ul></div>";
+    return '<div class="panel"><h2 class="panel-title">分数分析</h2>'+
+      '<p class="panel-sub">基于国家线基准 + 院校层次修正的定量分析。</p>'+
+      '<div class="analysis-grid">'+
+      stats.map((x) =>'<div class="stat"><div class="k">'+ esc(x.k) + '</div><div class="v">'+ x.v + "<small>"+ x.u + '</small></div><div class="k">'+ esc(x.s) + "</div></div>").join("") +
+      "</div><ul class=\"notes\"><li>趋势判断：该学科国家线"+ trendTxt + "（最近两年 "+ prev.total + "→ "+ last.total + "分）。</li>"+
+      risks.map((r) =>"<li>"+ esc(r) + "</li>").join("") + "</ul></div>";
   }
 
   /* 实时检索面板（本地未命中时重点展示） */
   function renderLive(q, hits) {
     const info = officialLinks(q);
     const si = info.school;
-    const hasLocal = hits.length > 0;
-    const kw = si ? si.name + " " + q.year + " 硕士研究生 复试分数线"
-                  : (q.raw || "") + " " + q.year + " 考研 复试分数线";
+    const hasLocal = hits.length >0;
+    const kw = si ? si.name + ""+ q.year + "硕士研究生 复试分数线"
+                  : (q.raw || "") + ""+ q.year + "考研 复试分数线";
     const links = [
-      { name: "🔎 Bing 检索", url: bing(kw), kind: "a" },
-      { name: "🔎 百度检索", url: baidu(kw), kind: "a" },
-      { name: "📖 研招网专业目录", url: "https://yz.chsi.com.cn/zsml/", kind: "a" }
+      { name: "Bing 检索", url: bing(kw), kind: "a"},
+      { name: "百度检索", url: baidu(kw), kind: "a"},
+      { name: "研招网专业目录", url: "https://yz.chsi.com.cn/zsml/", kind: "a"}
     ];
-    if (si && si.grad) links.push({ name: "🏛️ " + si.name + " 研究生院官网", url: si.grad, kind: "a" });
-    if (si && !si.grad && si.home) links.push({ name: "🏛️ " + si.name + " 学校主页（已核验）", url: si.home, kind: "a" });
-    if (si && !si.grad && !si.home && si.yzId) links.push({ name: "🏛️ " + si.name + " 研招网院校库", url: "https://yz.chsi.com.cn/sch/schoolInfo--schId-" + si.yzId + ".dhtml", kind: "a" });
+    if (si && si.grad) links.push({ name: si.name + "研究生院官网", url: si.grad, kind: "a"});
+    if (si && !si.grad && si.home) links.push({ name: si.name + "学校主页（已核验）", url: si.home, kind: "a"});
+    if (si && !si.grad && !si.home && si.yzId) links.push({ name: si.name + "研招网院校库", url: "https://yz.chsi.com.cn/sch/schoolInfo--schId-"+ si.yzId + ".dhtml", kind: "a"});
 
-    return '<div class="panel"><h2 class="panel-title">⚡ 实时检索</h2>' +
-      '<p class="panel-sub">' +
+    return '<div class="panel"><h2 class="panel-title">实时检索</h2>'+
+      '<p class="panel-sub">'+
       (hasLocal
         ? "本机已记录该校数据（见上方结论）。如需补充其他年份或学院线，可用以下方式实时检索。"
         : "本机暂未记录该校该专业的官方数据，当前结论为模型估算。请用以下方式实时获取真实分数线。") +
-      "</p>" +
-      '<div class="live-links">' +
-      links.map((l) => l.kind === "btn"
-        ? '<button class="btn ' + (l.act === "ai" ? "btn-primary" : "") + '" data-' + l.act + '>' + l.name + "</button>"
-        : '<a class="btn btn-out" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.name) + " ↗</a>"
+      "</p>"+
+      '<div class="live-links">'+
+      links.map((l) =>l.kind === "btn"
+        ? '<button class="btn '+ (l.act === "ai"? "btn-primary": "") + '"data-'+ l.act + '>'+ l.name + "</button>"
+        : '<a class="btn btn-out"href="'+ esc(l.url) + '"target="_blank"rel="noopener noreferrer">'+ esc(l.name) + "↗</a>"
       ).join("") +
-      "</div>" +
+      "</div>"+
       "</div>";
   }
 
   function renderEvidence(q, concl, hits) {
     const items = [];
     if (hits.length) {
-      hits.slice(0, 4).forEach((h) => items.push({
-        name: "本机已记录 · " + (h.school || "—") + " " + (h.major || "") + "（" + (h.year || "—") + "）",
-        meta: "总分 " + h.total + " · 来源：" + (h.source || "—") + (h.url ? " · " + h.url : ""),
+      hits.slice(0, 4).forEach((h) =>items.push({
+        name: "本机已记录 · "+ (h.school || "—") + ""+ (h.major || "") + "（"+ (h.year || "—") + "）",
+        meta: "总分 "+ h.total + "· 来源："+ (h.source || "—") + (h.url ? "· "+ h.url : ""),
         auth: h.auth != null ? h.auth : 0.6
       }));
     }
@@ -2577,25 +2642,25 @@ window.KY = {
     items.push({ name: "省级教育考试院公告", meta: "考点与成绩说明 · 参考价值高", auth: 0.9 });
     items.push({ name: "教育类权威媒体统计（如中国教育在线）", meta: "历年分数线汇总 · 常有 1–2 周延迟", auth: 0.8 });
     items.push({ name: "考研论坛 / 经验帖 / 自媒体汇总", meta: "样本小、易失真，仅作交叉验证", auth: 0.45 });
-    items.push({ name: "内置参考知识库（本页）", meta: "公开资料整理 · 覆盖 " + YEAR_MIN + "–" + YEAR_MAX + " 年", auth: 0.7 });
+    items.push({ name: "内置参考知识库（本页）", meta: "公开资料整理 · 覆盖 "+ YEAR_MIN + "–"+ YEAR_MAX + "年", auth: 0.7 });
 
-    const authCls = (a) => (a >= 0.85 ? "high" : a >= 0.6 ? "mid" : "low");
-    const authTxt = (a) => (a >= 0.85 ? "权威度高" : a >= 0.6 ? "权威度中" : "权威度低");
-    return '<div class="panel"><h2 class="panel-title">🔎 检索到的证据与来源</h2>' +
-      '<p class="panel-sub">可信度评分即依据来源权威度、年份接近度、样本一致性、与国家线一致性综合得出。</p>' +
-      '<div class="evidence">' +
-      items.map((it) => '<div class="ev"><div><div class="ev-name">' + esc(it.name) + '</div><div class="ev-meta">' + esc(it.meta) + "</div></div>" +
-        '<span class="auth ' + authCls(it.auth) + '">' + authTxt(it.auth) + " · " + (it.auth * 100).toFixed(0) + "</span></div>").join("") +
+    const authCls = (a) =>(a >= 0.85 ? "high": a >= 0.6 ? "mid": "low");
+    const authTxt = (a) =>(a >= 0.85 ? "权威度高": a >= 0.6 ? "权威度中": "权威度低");
+    return '<div class="panel"><h2 class="panel-title">检索到的证据与来源</h2>'+
+      '<p class="panel-sub">可信度评分即依据来源权威度、年份接近度、样本一致性、与国家线一致性综合得出。</p>'+
+      '<div class="evidence">'+
+      items.map((it) =>'<div class="ev"><div><div class="ev-name">'+ esc(it.name) + '</div><div class="ev-meta">'+ esc(it.meta) + "</div></div>"+
+        '<span class="auth '+ authCls(it.auth) + '">'+ authTxt(it.auth) + "· "+ (it.auth * 100).toFixed(0) + "</span></div>").join("") +
       "</div></div>";
   }
 
   function renderMethod() {
-    return '<div class="panel"><h2 class="panel-title">📐 评分方法与数据声明</h2>' +
-      '<details open><summary>可信度百分比怎么算的？</summary><p>' + esc(D.meta.method) + "</p>" +
-      "<p>权重：来源权威度 35%、年份接近度 20%、样本一致性 25%、与国家线一致性 20%。评分经 softmax 归一化为百分比并加总为 100%，仅用于在多种网络说法中排序，<b>不代表官方录取概率</b>。本机已记录的数据会直接作为第 1 结论并重算概率。</p></details>" +
-      "<details><summary>搜索逻辑（本机记录优先 · 自动联网核对）</summary><p>① 先查<b>本机已记录数据</b>：页面会把核实到的官方分数线自动在后台留存，再次搜索同校同专业时优先调用（纯后台运行，界面无入口）；<br>② 本机未记录 → 回退到<b>内置参考库</b>给出估算区间；<br>③ 每次搜索会自动联网核对公开信息并回填结果（需先在「⚙️ 设置」中配置接口，密钥仅存本机）；<br>④ 结果页同时提供<b>官方链接</b>（该校研究生院官网、研招网）与一键检索入口。</p></details>" +
-      "<details><summary>数据可靠性声明</summary><p>" + esc(D.meta.disclaimer) + "</p>" +
-      "<p>内置知识库中，国家线为历年公开数据整理的参考值，单科线为按总分比例估算；院校复试线因各校口径差异较大，本页以“院校层次溢价模型”给出估算区间，不提供未经核实的精确校线数字。院校官网链接为公开整理，可能变更，请以研招网院校库为准。</p></details>" +
+    return '<div class="panel"><h2 class="panel-title">评分方法与数据声明</h2>'+
+      '<details open><summary>可信度百分比怎么算的？</summary><p>'+ esc(D.meta.method) + "</p>"+
+      "<p>权重：来源权威度 35%、年份接近度 20%、样本一致性 25%、与国家线一致性 20%。评分经 softmax 归一化为百分比并加总为 100%，仅用于在多种网络说法中排序，<b>不代表官方录取概率</b>。本机已记录的数据会直接作为第 1 结论并重算概率。</p></details>"+
+      "<details><summary>搜索逻辑（本机记录优先 · 自动联网核对）</summary><p>① 先查<b>本机已记录数据</b>：页面会把核实到的官方分数线自动在后台留存，再次搜索同校同专业时优先调用（纯后台运行，界面无入口）；<br>② 本机未记录 → 回退到<b>内置参考库</b>给出估算区间；<br>③ 每次搜索会自动联网核对公开信息并回填结果（需先在「 设置」中配置接口，密钥仅存本机）；<br>④ 结果页同时提供<b>官方链接</b>（该校研究生院官网、研招网）与一键检索入口。</p></details>"+
+      "<details><summary>数据可靠性声明</summary><p>"+ esc(D.meta.disclaimer) + "</p>"+
+      "<p>内置知识库中，国家线为历年公开数据整理的参考值，单科线为按总分比例估算；院校复试线因各校口径差异较大，本页以“院校层次溢价模型”给出估算区间，不提供未经核实的精确校线数字。院校官网链接为公开整理，可能变更，请以研招网院校库为准。</p></details>"+
       "<details><summary>如何获得更精确的结果？</summary><p>推荐流程：直接搜索该校专业（页面会自动联网核对）→ 页面会把核实到的官方分数线在后台自动留存 → 以后搜索同校同专业时自动优先调用该条真实数据，全程无需手动操作。</p></details></div>";
   }
 
@@ -2607,9 +2672,9 @@ window.KY = {
     const t = (text || "").toLowerCase();
     const map = D.firstLevelByField || {};
     let best = null;
-    Object.keys(map).forEach((field) => {
-      map[field].forEach((fl) => {
-        if (t.indexOf(fl.toLowerCase()) > -1 && (!best || fl.length > best.fl.length)) best = { fl: fl, field: field };
+    Object.keys(map).forEach((field) =>{
+      map[field].forEach((fl) =>{
+        if (t.indexOf(fl.toLowerCase()) >-1 && (!best || fl.length >best.fl.length)) best = { fl: fl, field: field };
       });
     });
     return best ? disciplineByName(best.field) : null;
@@ -2622,20 +2687,20 @@ window.KY = {
   }
   function schoolFieldsOf(name) { return (D.schoolFields && D.schoolFields[name]) || []; }
   function tierOfName(name) {
-    if (D.selfLineSchools.indexOf(name) > -1) return "selfLine";
-    if (D.tier985Extra.indexOf(name) > -1) return "c985";
-    if (D.tier211.indexOf(name) > -1) return "c211";
+    if (D.selfLineSchools.indexOf(name) >-1) return "selfLine";
+    if (D.tier985Extra.indexOf(name) >-1) return "c985";
+    if (D.tier211.indexOf(name) >-1) return "c211";
     return "normal";
   }
   const TIER_ORDER = ["selfLine", "c985", "c211", "normal"];
   function schoolsOffering(discName) {
     const out = [];
-    Object.keys(D.schools).forEach((n) => {
-      if ((D.schoolFields[n] || []).indexOf(discName) > -1) {
+    Object.keys(D.schools).forEach((n) =>{
+      if ((D.schoolFields[n] || []).indexOf(discName) >-1) {
         out.push({ name: n, city: D.schools[n].city || "", grad: D.schools[n].grad, tier: tierOfName(n) });
       }
     });
-    out.sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || a.name.localeCompare(b.name, "zh"));
+    out.sort((a, b) =>TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || a.name.localeCompare(b.name, "zh"));
     return out;
   }
   /* 轻量估算：给定学校 + 学科，复用置信度引擎取第 1 结论 */
@@ -2643,119 +2708,119 @@ window.KY = {
     const disc = disciplineByName(discName);
     if (!disc) return null;
     const c = buildConclusions({
-      raw: schoolName + " " + discName, discipline: disc, tpl: null,
+      raw: schoolName + ""+ discName, discipline: disc, tpl: null,
       tier: tierOfName(schoolName), year: q.year, type: q.type, zone: q.zone
     });
     return c ? c.candidates[0] : null;
   }
   function cardHTML(browseText, name, line, range, go) {
-    return '<button class="bcard" data-browse="' + esc(browseText) + '">' +
-      '<span class="bc-name">' + esc(name) + '</span>' +
-      '<span class="bc-line">' + esc(line) + '</span>' +
-      '<span class="bc-range">' + esc(range || "") + '</span>' +
-      '<span class="bc-go">' + esc(go) + '</span></button>';
+    return '<button class="bcard"data-browse="'+ esc(browseText) + '">'+
+      '<span class="bc-name">'+ esc(name) + '</span>'+
+      '<span class="bc-line">'+ esc(line) + '</span>'+
+      '<span class="bc-range">'+ esc(range || "") + '</span>'+
+      '<span class="bc-go">'+ esc(go) + '</span></button>';
   }
 
   /* 模式一：只给了校名 → 列出该校招生学科方向（学科门类 + 一级学科） */
   function renderSchoolMajors(q, si) {
     const fields = schoolFieldsOf(si.name);
     let flTotal = 0;
-    fields.forEach((f) => { flTotal += firstLevelOf(f).length; });
-    let html = '<div class="panel"><h2 class="panel-title">🏫 ' + esc(si.name) + ' · 招生学科方向</h2>' +
-      '<p class="panel-sub">共 ' + fields.length + ' 个学科门类、' + flTotal + ' 个一级学科方向（示意性整理，非官方招生目录）。点击门类卡片或下方一级学科均可进入详情。当前年份：' + q.year + '。</p>';
+    fields.forEach((f) =>{ flTotal += firstLevelOf(f).length; });
+    let html = '<div class="panel"><h2 class="panel-title">'+ esc(si.name) + '· 招生学科方向</h2>'+
+      '<p class="panel-sub">共 '+ fields.length + '个学科门类、'+ flTotal + '个一级学科方向（示意性整理，非官方招生目录）。点击门类卡片或下方一级学科均可进入详情。当前年份：'+ q.year + '。</p>';
     if (!fields.length) {
-      html += '<ul class="notes"><li>暂未收录该校的学科方向，可直接搜索「' + esc(si.name) + ' 专业名」，或使用下方官方渠道查询。</li></ul>';
+      html += '<ul class="notes"><li>暂未收录该校的学科方向，可直接搜索「'+ esc(si.name) + '专业名」，或使用下方官方渠道查询。</li></ul>';
     } else {
-      html += '<div class="bgrid">' + fields.map((f) => {
+      html += '<div class="bgrid">'+ fields.map((f) =>{
         const d = disciplineByName(f);
         const best = quickLine(si.name, f, q);
         const fl = firstLevelOf(f);
-        return '<div class="bcard bc-static">' +
-          '<button class="bc-main" data-browse="' + esc(si.name + " " + f) + '">' +
-            '<span class="bc-name">' + esc(f) + (d ? "（" + d.code + "）" : "") + '</span>' +
-            '<span class="bc-line">' + (best ? "预估 " + best.value + " 分" : "待联网核对") + '</span>' +
-            '<span class="bc-range">' + (best ? best.range[0] + "~" + best.range[1] + " 分" : "") + '</span>' +
-            '<span class="bc-go">查看门类详情 →</span>' +
-          '</button>' +
-          '<div class="flwrap">' + fl.map((n) => '<button class="flchip" data-browse="' + esc(si.name + " " + n) + '">' + esc(n) + '</button>').join("") + '</div>' +
+        return '<div class="bcard bc-static">'+
+          '<button class="bc-main"data-browse="'+ esc(si.name + ""+ f) + '">'+
+            '<span class="bc-name">'+ esc(f) + (d ? "（"+ d.code + "）": "") + '</span>'+
+            '<span class="bc-line">'+ (best ? "预估 "+ best.value + "分": "待联网核对") + '</span>'+
+            '<span class="bc-range">'+ (best ? best.range[0] + "~"+ best.range[1] + "分": "") + '</span>'+
+            '<span class="bc-go">查看门类详情 →</span>'+
+          '</button>'+
+          '<div class="flwrap">'+ fl.map((n) =>'<button class="flchip"data-browse="'+ esc(si.name + ""+ n) + '">'+ esc(n) + '</button>').join("") + '</div>'+
         '</div>';
       }).join("") + "</div>";
     }
-    html += '<p class="panel-sub" style="margin:14px 0 0">' + esc(D.meta.fieldNote || "") + '</p>' +
-      '<p class="panel-sub" style="margin:6px 0 0">' + esc(D.firstLevelNote || "") + '</p></div>';
-    return html + '<div id="official-block">' + renderOfficial(q) + "</div>";
+    html += '<p class="panel-sub"style="margin:14px 0 0">'+ esc(D.meta.fieldNote || "") + '</p>'+
+      '<p class="panel-sub"style="margin:6px 0 0">'+ esc(D.firstLevelNote || "") + '</p></div>';
+    return html + '<div id="official-block">'+ renderOfficial(q) + "</div>";
   }
 
   /* 模式二：只给了专业 → 列出开设该专业的院校（支持排序） */
   function renderMajorSchools(q) {
     const disc = q.discipline;
-    const list = schoolsOffering(disc.name).map((s) => {
+    const list = schoolsOffering(disc.name).map((s) =>{
       const best = quickLine(s.name, disc.name, q);
       return { name: s.name, city: s.city, tier: s.tier, score: best ? best.value : 0, range: best ? best.range : [0, 0], has: !!best };
     });
-    if (browseSort === "score") list.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "zh"));
-    else if (browseSort === "city") list.sort((a, b) => String(a.city || "").localeCompare(String(b.city || ""), "zh") || a.name.localeCompare(b.name, "zh"));
-    else list.sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || a.name.localeCompare(b.name, "zh"));
+    if (browseSort === "score") list.sort((a, b) =>b.score - a.score || a.name.localeCompare(b.name, "zh"));
+    else if (browseSort === "city") list.sort((a, b) =>String(a.city || "").localeCompare(String(b.city || ""), "zh") || a.name.localeCompare(b.name, "zh"));
+    else list.sort((a, b) =>TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || a.name.localeCompare(b.name, "zh"));
 
     const sorts = [["tier", "按院校层次"], ["score", "按预估分"], ["city", "按地区"]];
-    let html = '<div class="panel"><h2 class="panel-title">🎓 开设「' + esc(disc.name) + '」的院校</h2>' +
-      '<p class="panel-sub">共 ' + list.length + ' 所（基于示意性学科目录，具体招生专业以院校招生目录为准）。点击院校查看该专业的详情。当前年份：' + q.year + '。</p>' +
-      '<div class="sortbar"><span class="sortbar-t">排序</span>' +
-        sorts.map((x) => '<button class="sortchip' + (browseSort === x[0] ? " on" : "") + '" data-sort="' + x[0] + '">' + x[1] + '</button>').join("") +
+    let html = '<div class="panel"><h2 class="panel-title">开设「'+ esc(disc.name) + '」的院校</h2>'+
+      '<p class="panel-sub">共 '+ list.length + '所（基于示意性学科目录，具体招生专业以院校招生目录为准）。点击院校查看该专业的详情。当前年份：'+ q.year + '。</p>'+
+      '<div class="sortbar"><span class="sortbar-t">排序</span>'+
+        sorts.map((x) =>'<button class="sortchip'+ (browseSort === x[0] ? "on": "") + '"data-sort="'+ x[0] + '">'+ x[1] + '</button>').join("") +
       '</div>';
 
-    const cardOf = (s) => cardHTML(s.name + " " + disc.name, s.name,
-      s.has ? "预估 " + s.score + " 分" : "待联网核对",
-      (s.city ? s.city + " · " : "") + (s.has ? s.range[0] + "~" + s.range[1] : ""), "查看详情 →");
+    const cardOf = (s) =>cardHTML(s.name + ""+ disc.name, s.name,
+      s.has ? "预估 "+ s.score + "分": "待联网核对",
+      (s.city ? s.city + "· ": "") + (s.has ? s.range[0] + "~"+ s.range[1] : ""), "查看详情 →");
 
     if (browseSort === "tier") {
-      TIER_ORDER.forEach((t) => {
-        const arr = list.filter((x) => x.tier === t);
+      TIER_ORDER.forEach((t) =>{
+        const arr = list.filter((x) =>x.tier === t);
         if (!arr.length) return;
-        html += '<div class="bgroup"><span class="bgroup-t">' + esc(D.tierLabel[t]) + "（" + arr.length + '）</span><div class="bgrid">' +
+        html += '<div class="bgroup"><span class="bgroup-t">'+ esc(D.tierLabel[t]) + "（"+ arr.length + '）</span><div class="bgrid">'+
           arr.map(cardOf).join("") + "</div></div>";
       });
     } else {
-      html += '<div class="bgrid">' + list.map(cardOf).join("") + "</div>";
+      html += '<div class="bgrid">'+ list.map(cardOf).join("") + "</div>";
     }
-    html += '<p class="panel-sub" style="margin:14px 0 0">' + esc(D.meta.fieldNote || "") + '</p></div>';
-    return html + '<div id="official-block">' + renderOfficial(q) + "</div>";
+    html += '<p class="panel-sub"style="margin:14px 0 0">'+ esc(D.meta.fieldNote || "") + '</p></div>';
+    return html + '<div id="official-block">'+ renderOfficial(q) + "</div>";
   }
 
   /* 模式三：都没解析到 → 相近院校 / 相近学科推荐 */
   function renderNoMatch(text) {
     const sug = fuzzySuggest(text);
-    let html = '<div class="panel"><h2 class="panel-title">🤔 未能精确匹配「' + esc(text || "（空）") + '」</h2>' +
+    let html = '<div class="panel"><h2 class="panel-title">未能精确匹配「'+ esc(text || "（空）") + '」</h2>'+
       '<p class="panel-sub">没有找到对应的院校或学科，下面是可能相关的候选，点击即可继续查询：</p>';
     if (sug.schools.length) {
-      html += '<div class="bgroup"><span class="bgroup-t">相关院校</span><div class="bgrid">' +
-        sug.schools.map((n) => cardHTML(n, n, "", (D.schools[n] && D.schools[n].city) || "", "查看全部专业 →")).join("") + "</div></div>";
+      html += '<div class="bgroup"><span class="bgroup-t">相关院校</span><div class="bgrid">'+
+        sug.schools.map((n) =>cardHTML(n, n, "", (D.schools[n] && D.schools[n].city) || "", "查看全部专业 →")).join("") + "</div></div>";
     }
     if (sug.disciplines.length) {
-      html += '<div class="bgroup"><span class="bgroup-t">相关学科</span><div class="bgrid">' +
-        sug.disciplines.map((n) => cardHTML(n, n, "", "", "查看开设院校 →")).join("") + "</div></div>";
+      html += '<div class="bgroup"><span class="bgroup-t">相关学科</span><div class="bgrid">'+
+        sug.disciplines.map((n) =>cardHTML(n, n, "", "", "查看开设院校 →")).join("") + "</div></div>";
     }
     if (!sug.schools.length && !sug.disciplines.length) {
-      html += '<ul class="notes"><li>试试更完整的写法，例如「清华大学」「计算机科学与技术」「复旦大学 临床医学」。</li>' +
+      html += '<ul class="notes"><li>试试更完整的写法，例如「清华大学」「计算机科学与技术」「复旦大学 临床医学」。</li>'+
         '<li>也可以直接点下方热门入口开始浏览。</li></ul>';
     }
-    html += '<div class="bgroup"><span class="bgroup-t">热门入口</span><div class="bgrid">' +
-      ["清华大学", "北京大学", "复旦大学", "计算机科学与技术", "临床医学", "会计专硕"].map((n) => cardHTML(n, n, "", "", "搜索 →")).join("") + "</div></div></div>";
+    html += '<div class="bgroup"><span class="bgroup-t">热门入口</span><div class="bgrid">'+
+      ["清华大学", "北京大学", "复旦大学", "计算机科学与技术", "临床医学", "会计专硕"].map((n) =>cardHTML(n, n, "", "", "搜索 →")).join("") + "</div></div></div>";
     return html;
   }
 
   /* 卡片点击 → 回填搜索框并重新检索；排序按钮 → 切换排序后重绘 */
   function bindBrowse() {
     const box = $("results");
-    box.querySelectorAll("[data-browse]").forEach((el) => {
-      el.addEventListener("click", () => {
+    box.querySelectorAll("[data-browse]").forEach((el) =>{
+      el.addEventListener("click", () =>{
         $("q").value = el.getAttribute("data-browse");
         doSearch();
-        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+        try { window.scrollTo({ top: 0, behavior: "smooth"}); } catch (e) { window.scrollTo(0, 0); }
       });
     });
-    box.querySelectorAll("[data-sort]").forEach((el) => {
-      el.addEventListener("click", () => { browseSort = el.getAttribute("data-sort"); doSearch(); });
+    box.querySelectorAll("[data-sort]").forEach((el) =>{
+      el.addEventListener("click", () =>{ browseSort = el.getAttribute("data-sort"); doSearch(); });
     });
   }
 
@@ -2764,7 +2829,7 @@ window.KY = {
     a = String(a || "").toLowerCase(); b = String(b || "").toLowerCase();
     if (!a || !b) return 0;
     if (a === b) return 1;
-    if (a.indexOf(b) > -1 || b.indexOf(a) > -1) return Math.min(a.length, b.length) / Math.max(a.length, b.length) + 0.3;
+    if (a.indexOf(b) >-1 || b.indexOf(a) >-1) return Math.min(a.length, b.length) / Math.max(a.length, b.length) + 0.3;
     /* 最长公共子序列占比：比字符集合重合更能体现顺序相近（如「蛤佛大学」→「复旦大学」） */
     const m = a.length, n = b.length;
     const dp = [];
@@ -2781,23 +2846,23 @@ window.KY = {
     const res = { schools: [], disciplines: [] };
     if (!t) return res;
     const ss = [];
-    Object.keys(D.schools).forEach((n) => {
+    Object.keys(D.schools).forEach((n) =>{
       const alts = [n].concat((D.schools[n].alias || "").split("/").filter(Boolean));
       let best = 0;
-      alts.forEach((a) => { const s = charSim(t, a); if (s > best) best = s; });
+      alts.forEach((a) =>{ const s = charSim(t, a); if (s >best) best = s; });
       ss.push({ name: n, s: best });
     });
-    ss.sort((a, b) => b.s - a.s);
-    res.schools = ss.filter((x) => x.s >= 0.45).slice(0, 6).map((x) => x.name);
+    ss.sort((a, b) =>b.s - a.s);
+    res.schools = ss.filter((x) =>x.s >= 0.45).slice(0, 6).map((x) =>x.name);
     const ds = [];
-    D.disciplines.forEach((d) => {
+    D.disciplines.forEach((d) =>{
       const alts = [d.name].concat(d.aliases);
       let best = 0;
-      alts.forEach((a) => { const s = charSim(t, a); if (s > best) best = s; });
+      alts.forEach((a) =>{ const s = charSim(t, a); if (s >best) best = s; });
       ds.push({ name: d.name, s: best });
     });
-    ds.sort((a, b) => b.s - a.s);
-    res.disciplines = ds.filter((x) => x.s >= 0.45).slice(0, 6).map((x) => x.name);
+    ds.sort((a, b) =>b.s - a.s);
+    res.disciplines = ds.filter((x) =>x.s >= 0.45).slice(0, 6).map((x) =>x.name);
     return res;
   }
 
@@ -2810,57 +2875,79 @@ window.KY = {
     const type = $("type").value;
     const zone = $("zone").value;
     if (!text.trim() && !$("major").value) { toast("请输入学校或专业关键词"); return; }
-    const q = parseQuery(text + " " + ($("major").value || ""), year, type, zone);
+    const q = parseQuery(text + ""+ ($("major").value || ""), year, type, zone);
     const box = $("results");
     const si = schoolInfo(q);
     /* 浏览模式：仅校名 → 全校专业；仅专业 → 开设院校；都未解析 → 相近推荐 */
-    if (!q.discipline && si) { box.innerHTML = renderSchoolMajors(q, si) + '<div id="concl-block"></div><div class="panel"><div id="net-status" hidden style="font-size:13px;color:var(--text-dim)"></div></div>'; bindBrowse(); autoAI(q, null); return; }
-    if (q.discipline && !si) { box.innerHTML = renderMajorSchools(q) + '<div id="concl-block"></div><div class="panel"><div id="net-status" hidden style="font-size:13px;color:var(--text-dim)"></div></div>'; bindBrowse(); autoAI(q, null); return; }
+    if (!q.discipline && si) {
+      box.innerHTML = renderSchoolMajors(q, si) +
+        '<div class="panel"><div id="net-status"hidden style="font-size:13px;color:var(--text-dim)"></div></div>'+
+        aiTabsSkeleton(false);
+      const ob = $("official-block"), pane3 = $("t3");   /* 渲染器自带的官方块移入第 3 栏，避免同 id 重复 */
+      if (ob && pane3 && ob.parentElement !== pane3) pane3.insertBefore(ob, pane3.firstChild);
+      bindTabs(); bindBrowse(); autoAI(q, null); return;
+    }
+    if (q.discipline && !si) {
+      box.innerHTML = renderMajorSchools(q) +
+        '<div class="panel"><div id="net-status"hidden style="font-size:13px;color:var(--text-dim)"></div></div>'+
+        aiTabsSkeleton(false);
+      const ob = $("official-block"), pane3 = $("t3");
+      if (ob && pane3 && ob.parentElement !== pane3) pane3.insertBefore(ob, pane3.firstChild);
+      bindTabs(); bindBrowse(); autoAI(q, null); return;
+    }
     if (!q.discipline && !si) {
-      /* 内置库未收录该院校：仍然给出标准面板骶架，交给联网 AI 回填真实结果 */
+      /* 内置库未收录该院校：给出与数据库详情页一致的【三标签页】骨架，交给联网 AI 回填 */
       box.innerHTML =
-        '<div class="panel">' + renderQuerySummary(q, null, "builtin") +
-          '<div id="net-status" hidden style="margin-top:12px;font-size:13px;color:var(--text-dim)"></div>' +
-        "</div>" +
-        '<div id="official-block">' + renderOfficial(q) + "</div>" +
-        '<div id="concl-block"></div>' +
-        renderNoMatch(text);
+        '<div class="panel">'+ renderQuerySummary(q, null, "builtin") +
+          '<div id="net-status"hidden style="margin-top:12px;font-size:13px;color:var(--text-dim)"></div>'+
+        "</div>"+
+        renderNoMatch(text) +
+        aiTabsSkeleton(true);
+      if ($("official-block")) $("official-block").innerHTML = renderOfficial(q);
+      bindTabs();
       bindBrowse();
       autoAI(q, null);
       return;
     }
     const hits = localHits(q);
     let concl = buildConclusions(q);
-    if (!concl) { box.innerHTML = '<div id="official-block">' + renderOfficial(q) + '</div><div id="concl-block"></div>' + renderNoMatch(text); bindBrowse(); autoAI(q, null); return; }
+    if (!concl) {
+      /* 置信度引擎无法给出结论时，同样给出三标签页骨架，让联网结果落到同样的三栏 */
+      box.innerHTML = renderNoMatch(text) +
+        '<div class="panel"><div id="net-status"hidden style="margin-top:12px;font-size:13px;color:var(--text-dim)"></div></div>'+
+        aiTabsSkeleton(true);
+      if ($("official-block")) $("official-block").innerHTML = renderOfficial(q);
+      bindTabs(); bindBrowse(); autoAI(q, null); return;
+    }
     concl = applyLocal(concl, hits, q);
-    const src = hits.length ? "local" : "builtin";
+    const src = hits.length ? "local": "builtin";
 
     box.innerHTML =
-      '<div class="panel">' + renderQuerySummary(q, concl.national, src) +
-        (si ? '<div class="crumb"><button class="linkbtn" data-browse="' + esc(si.name) + '">← 返回 ' + esc(si.name) + ' 的专业列表</button></div>' : "") +
-        '<div id="net-status" hidden style="margin-top:12px;font-size:13px;color:var(--text-dim)"></div>' +
-      "</div>" +
-      '<div class="tabs" id="detail-tabs" role="tablist" aria-label="详情分类">' +
-        '<button class="tab on" type="button" role="tab" data-tab="t1">📚 科目与分数线</button>' +
-        '<button class="tab" type="button" role="tab" data-tab="t2">📊 分数与趋势分析</button>' +
-        '<button class="tab" type="button" role="tab" data-tab="t3">🏛️ 官方链接与来源</button>' +
-      "</div>" +
-      '<div class="tabpane on" id="t1" role="tabpanel">' +
-        '<div id="ai-line-block"></div>' +
-        '<div id="ai-subject-block"></div>' +
+      '<div class="panel">'+ renderQuerySummary(q, concl.national, src) +
+        (si ? '<div class="crumb"><button class="linkbtn"data-browse="'+ esc(si.name) + '">← 返回 '+ esc(si.name) + '的专业列表</button></div>': "") +
+        '<div id="net-status"hidden style="margin-top:12px;font-size:13px;color:var(--text-dim)"></div>'+
+      "</div>"+
+      '<div class="tabs"id="detail-tabs"role="tablist"aria-label="详情分类">'+
+        '<button class="tab on"type="button"role="tab"data-tab="t1">科目与分数线</button>'+
+        '<button class="tab"type="button"role="tab"data-tab="t2">分数与趋势分析</button>'+
+        '<button class="tab"type="button"role="tab"data-tab="t3">官方链接与来源</button>'+
+      "</div>"+
+      '<div class="tabpane on"id="t1"role="tabpanel">'+
+        '<div id="ai-line-block"></div>'+
+        '<div id="ai-subject-block"></div>'+
         renderSubjects(q) +
         renderHistory(q) +
-      "</div>" +
-      '<div class="tabpane" id="t2" role="tabpanel">' +
-        '<div id="concl-block">' + renderConclusions(concl) + "</div>" +
+      "</div>"+
+      '<div class="tabpane"id="t2"role="tabpanel">'+
+        '<div id="concl-block">'+ renderConclusions(concl) + "</div>"+
         renderChart(q) +
-        '<div id="analysis-block">' + renderAnalysis(q, concl) + "</div>" +
-      "</div>" +
-      '<div class="tabpane" id="t3" role="tabpanel">' +
-        '<div id="official-block">' + renderOfficial(q) + "</div>" +
+        '<div id="analysis-block">'+ renderAnalysis(q, concl) + "</div>"+
+      "</div>"+
+      '<div class="tabpane"id="t3"role="tabpanel">'+
+        '<div id="official-block">'+ renderOfficial(q) + "</div>"+
         renderLive(q, hits) +
-        '<div id="evidence-block">' + renderEvidence(q, concl, hits) + "</div>" +
-      "</div>" +
+        '<div id="evidence-block">'+ renderEvidence(q, concl, hits) + "</div>"+
+      "</div>"+
       renderMethod();
 
     bindTabs();
@@ -2870,19 +2957,41 @@ window.KY = {
     autoAI(q, concl);   // 搜索即调用：已配置接口则后台联网核对并回填结果
   }
 
+  /* 联网/未入库时的三标签页骨架：与数据库详情页结构完全一致，
+     使联网结果回填后同样呈现为「科目与分数线 / 分数与趋势分析 / 官方链接与来源」三栏 */
+  function aiTabsSkeleton(includeOfficial) {
+    return '<div class="tabs"id="detail-tabs"role="tablist"aria-label="详情分类">'+
+        '<button class="tab on"type="button"role="tab"data-tab="t1">科目与分数线</button>'+
+        '<button class="tab"type="button"role="tab"data-tab="t2">分数与趋势分析</button>'+
+        '<button class="tab"type="button"role="tab"data-tab="t3">官方链接与来源</button>'+
+      "</div>"+
+      '<div class="tabpane on"id="t1"role="tabpanel">'+
+        '<div id="ai-line-block"></div>'+
+        '<div id="ai-subject-block"></div>'+
+      "</div>"+
+      '<div class="tabpane"id="t2"role="tabpanel">'+
+        '<div id="concl-block"></div>'+
+        '<div id="analysis-block"></div>'+
+      "</div>"+
+      '<div class="tabpane"id="t3"role="tabpanel">'+
+        (includeOfficial ? '<div id="official-block"></div>': "") +
+        '<div id="evidence-block"></div>'+
+      "</div>";
+  }
+
   function bindResults(q, concl, hits) {
-    document.querySelectorAll("[data-save-db]").forEach((b) => b.addEventListener("click", () => openDb(q)));
+    document.querySelectorAll("[data-save-db]").forEach((b) =>b.addEventListener("click", () =>openDb(q)));
   }
 
   /* 详情页三标签页切换（科目与分数线 / 分数与趋势 / 官方链接） */
   function bindTabs() {
     const bar = $("detail-tabs");
     if (!bar) return;
-    bar.querySelectorAll("[data-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+    bar.querySelectorAll("[data-tab]").forEach((btn) =>{
+      btn.addEventListener("click", () =>{
         const id = btn.getAttribute("data-tab");
-        bar.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", b === btn));
-        ["t1", "t2", "t3"].forEach((pid) => {
+        bar.querySelectorAll("[data-tab]").forEach((b) =>b.classList.toggle("on", b === btn));
+        ["t1", "t2", "t3"].forEach((pid) =>{
           const pane = $(pid);
           if (pane) pane.classList.toggle("on", pid === id);
         });
@@ -2891,38 +3000,38 @@ window.KY = {
   }
 
   function buildPrompt(q, concl) {
-    const nl = (concl && concl.national) || { total: "—", s1: "—", s2: "—" };
+    const nl = (concl && concl.national) || { total: "—", s1: "—", s2: "—"};
     const si = schoolInfo(q);
     return [
       "你是严谨的考研数据研究助手。请针对以下查询，联网/基于你掌握的知识，整理出尽可能准确的历年分数线信息，并优先给出可信度最高的结论。",
       "",
-      "【查询】关键词：" + (q.raw || "—"),
-      "学校：" + (si ? si.name : "未识别"),
-      "学科门类：" + (q.discipline ? q.discipline.name : "未识别"),
-      "学位类型：" + (q.type === "professional" ? "专业学位" : "学术学位"),
-      "地区：" + (q.zone === "B" ? "B区" : "A区") + "；年份：" + q.year,
-      "院校层次判断：" + D.tierLabel[q.tier] +
-        (si && si.grad ? "（官网：" + si.grad + "）" : (si ? "（" + (si.city || "所在地未知") + (si.dept ? " · 主管部门 " + si.dept : "") + "）" : "")),
-      "内置参考：该学科国家线约 " + nl.total + " 分，单科线约 " + nl.s1 + "/" + nl.s2 + " 分。",
+      "【查询】关键词："+ (q.raw || "—"),
+      "学校："+ (si ? si.name : "未识别"),
+      "学科门类："+ (q.discipline ? q.discipline.name : "未识别"),
+      "学位类型："+ (q.type === "professional"? "专业学位": "学术学位"),
+      "地区："+ (q.zone === "B"? "B区": "A区") + "；年份："+ q.year,
+      "院校层次判断："+ D.tierLabel[q.tier] +
+        (si && si.grad ? "（官网："+ si.grad + "）": (si ? "（"+ (si.city || "所在地未知") + (si.dept ? "· 主管部门 "+ si.dept : "") + "）": "")),
+      "内置参考：该学科国家线约 "+ nl.total + "分，单科线约 "+ nl.s1 + "/"+ nl.s2 + "分。",
       "",
       "【硬性要求】",
-      "1. 必须给出该校该专业" + q.year + "年的复试分数线（总分与单科），并附官方来源链接（研究生院官网公告 URL）。若确实查不到，请明确说明“未找到官方数据”，不要编造。",
+      "1. 必须给出该校该专业"+ q.year + "年的复试分数线（总分与单科），并附官方来源链接（研究生院官网公告 URL）。若确实查不到，请明确说明“未找到官方数据”，不要编造。",
       "2. 给出 3 个可能结论（说法），按可能性从高到低排序，各自标注真实可能性百分比（0-100）。",
       "3. 列出考试科目（含科目代码、满分）与各科分数要求。",
       "4. 给出分数分析：与国家线对比、近年趋势、建议安全目标分、风险提示。",
       "5. 只输出 JSON，不要输出多余文字，结构如下：",
-      '{"school":"","major":"","year":' + q.year + ',"officialLine":{"total":"","s1":"","s2":"","url":""},',
+      '{"school":"","major":"","year":'+ q.year + ',"officialLine":{"total":"","s1":"","s2":"","url":""},',
       '"conclusions":[{"rank":1,"title":"","value":"总分 XXX 分","probability":72,"reasoning":"","sources":[""]}],',
       '"subjects":[{"code":"101","name":"思想政治理论","full":100,"lineHint":"≈47"}],',
       '"analysis":{"overview":"","trend":"","safetyTarget":"","risks":[""]},',
-      '"sources":[{"name":"","url":"","year":' + q.year + ',"authority":"高"}],',
+      '"sources":[{"name":"","url":"","year":'+ q.year + ',"authority":"高"}],',
       '"disagreements":"网上存在的主要分歧说明"}'
     ].join("\n");
   }
 
   function copyPrompt(p) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(p).then(() => toast("提示词已复制，可粘贴到任意 AI 对话"), () => toast("复制失败，请手动选择文本"));
+      navigator.clipboard.writeText(p).then(() =>toast("提示词已复制，可粘贴到任意 AI 对话"), () =>toast("复制失败，请手动选择文本"));
     } else { toast("当前环境不支持自动复制"); }
   }
 
@@ -2938,21 +3047,21 @@ window.KY = {
     const seq = ++aiSeq;
     const st = $("net-status");
     /* 联网状态提示统一入口：让“正在查询”足够醒目（旋转图标 + 卡片底色 + 呼吸动效） */
-    const setNet = (cls, html) => {
+    const setNet = (cls, html) =>{
       if (!st) return;
       st.hidden = false;
       st.style.cssText = "";
-      st.className = "net-status " + cls;
+      st.className = "net-status "+ cls;
       st.innerHTML = html;
     };
 
     /* 路径一：站点自带的 Serverless 代理（分享链接后人人可用，无需各人配置 key） */
     if (!cfg.baseUrl || !cfg.apiKey) {
-      setNet("net-busy", '<span class="spin-inline">◌</span><b>正在联网核对官方分数线…</b><span class="net-sub">正在检索研招网与院校官网，通常 10 秒左右，请稍候</span>');
-      const askServer = async () => {
+      setNet("net-busy", '<span class="spin-ring"aria-hidden="true"></span><b>正在联网核对官方分数线…</b><span class="net-sub">正在检索研招网与院校官网，通常 10 秒左右，请稍候</span>');
+      const askServer = async () =>{
         const pr = await fetch("/.netlify/functions/kaoyan-search", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json"},
           body: JSON.stringify({
             query: q.raw, year: q.year, type: q.type, zone: q.zone,
             discipline: q.discipline ? q.discipline.name : "", tier: q.tier
@@ -2961,7 +3070,7 @@ window.KY = {
         let data = null;
         try { data = await pr.json(); } catch (e) { data = null; }
         if (!pr.ok || !data || !(data.conclusions || data.officialLine)) {
-          throw new Error((data && data.error) ? data.error : ("HTTP " + pr.status));
+          throw new Error((data && data.error) ? data.error : ("HTTP "+ pr.status));
         }
         return data;
       };
@@ -2971,43 +3080,43 @@ window.KY = {
           const pd = await askServer();
           if (seq !== aiSeq) return;                 // 已有更新的搜索，丢弃过期结果
           applyAI(pd);
-          setNet("net-ok", "✅ 已联网核对完成：第 1 栏已补入官方复试线与考试科目，第 2 栏已补入分数分析，第 3 栏已补入官方链接与来源。");
+          setNet("net-ok", "已联网核对完成：第 1 栏已补入官方复试线与考试科目，第 2 栏已补入分数分析，第 3 栏已补入官方链接与来源。");
           return;
         } catch (e) {
           reason = e && e.message ? e.message : String(e);
           if (attempt === 1 && seq === aiSeq) {
-            setNet("net-busy", '<span class="spin-inline">◌</span><b>第一次联网核对未成功，正在自动重试…</b>');
-            await new Promise((r) => setTimeout(r, 1200));
+            setNet("net-busy", '<span class="spin-ring"aria-hidden="true"></span><b>第一次联网核对未成功，正在自动重试…</b>');
+            await new Promise((r) =>setTimeout(r, 1200));
           }
         }
       }
-      if (seq === aiSeq) setNet("net-warn", "⚠️ 联网核对未完成，已显示内置参考值。原因：" + esc(String(reason).slice(0, 120)));
+      if (seq === aiSeq) setNet("net-warn", "联网核对未完成，已显示内置参考值。原因："+ esc(String(reason).slice(0, 120)));
       return;
     }
 
     /* 路径二：使用者自己填写的 OpenAI 兼容接口 */
-    setNet("net-busy", '<span class="spin-inline">◌</span><b>正在联网核对官方分数线…</b><span class="net-sub">正在调用你配置的接口，请稍候</span>');
+    setNet("net-busy", '<span class="spin-ring"aria-hidden="true"></span><b>正在联网核对官方分数线…</b><span class="net-sub">正在调用你配置的接口，请稍候</span>');
     try {
       const url = cfg.baseUrl.replace(/\/+$/, "") + "/chat/completions";
       const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + cfg.apiKey },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer "+ cfg.apiKey },
         body: JSON.stringify({
           model: cfg.model || "gpt-4o-mini",
           temperature: 0.2,
           messages: [
-            { role: "system", content: "你是严谨的考研数据研究助手，只输出 JSON。" },
+            { role: "system", content: "你是严谨的考研数据研究助手，只输出 JSON。"},
             { role: "user", content: buildPrompt(q, concl) }
           ]
         })
       });
-      if (!res.ok) throw new Error("HTTP " + res.status + " " + (await res.text()).slice(0, 160));
+      if (!res.ok) throw new Error("HTTP "+ res.status + ""+ (await res.text()).slice(0, 160));
       const data = await res.json();
       const content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
       if (!content) throw new Error("返回内容为空");
       if (seq !== aiSeq) return;                        // 已有更新的搜索，丢弃过期结果
       applyAI(JSON.parse(extractJSON(content)));
-      setNet("net-ok", "✅ 已联网核对完成：第 1 栏已补入官方复试线与考试科目，第 2 栏已补入分数分析，第 3 栏已补入官方链接与来源。");
+      setNet("net-ok", "已联网核对完成：第 1 栏已补入官方复试线与考试科目，第 2 栏已补入分数分析，第 3 栏已补入官方链接与来源。");
     } catch (err) {
       if (seq !== aiSeq) return;
       if (st) { st.hidden = true; st.innerHTML = ""; }  // 静默回退到本地结果
@@ -3017,7 +3126,7 @@ window.KY = {
   function extractJSON(s) {
     s = String(s).trim().replace(/^```(json)?/i, "").replace(/```$/, "").trim();
     const a = s.indexOf("{"), b = s.lastIndexOf("}");
-    return a > -1 && b > a ? s.slice(a, b + 1) : s;
+    return a >-1 && b >a ? s.slice(a, b + 1) : s;
   }
 
   /* —— AI 结果合并（不再单独展示 AI 模块，搜索即得结果）—— */
@@ -3025,33 +3134,33 @@ window.KY = {
 
   function conclusionsHTML(list) {
     let html = '<div class="conclusions">';
-    list.slice(0, 3).forEach((x, i) => {
+    list.slice(0, 3).forEach((x, i) =>{
       const p = Math.max(1, Math.min(99, Number(x.probability) || 0));
-      html += '<article class="conc rank-' + (i + 1) + '">' +
-        '<div class="ring" style="--p:' + p + ';--rc:' + (i === 0 ? "var(--ok)" : i === 1 ? "var(--accent)" : "var(--text-dim2)") + '">' +
-          '<div class="ring-inner"><div class="ring-num">' + p + '<small>%</small></div><div class="ring-cap">真实可能性</div></div></div>' +
-        '<div class="conc-body"><span class="badge ' + (i === 0 ? "badge-green" : "badge-blue") + '">第 ' + (i + 1) + ' 可能</span>' +
-        "<h3>" + esc(x.title || "") + "</h3>" +
-        '<div class="conc-value">' + esc(x.value || "") + "</div>" +
-        "<p>" + esc(x.reasoning || "") + "</p>" +
-        (x.sources && x.sources.length ? '<div class="ev-meta">来源：' + esc(x.sources.join("；")) + "</div>" : "") +
+      html += '<article class="conc rank-'+ (i + 1) + '">'+
+        '<div class="ring"style="--p:'+ p + ';--rc:'+ (i === 0 ? "var(--ok)": i === 1 ? "var(--accent)": "var(--text-dim2)") + '">'+
+          '<div class="ring-inner"><div class="ring-num">'+ p + '<small>%</small></div><div class="ring-cap">真实可能性</div></div></div>'+
+        '<div class="conc-body"><span class="badge '+ (i === 0 ? "badge-green": "badge-blue") + '">第 '+ (i + 1) + '可能</span>'+
+        "<h3>"+ esc(x.title || "") + "</h3>"+
+        '<div class="conc-value">'+ esc(x.value || "") + "</div>"+
+        "<p>"+ esc(x.reasoning || "") + "</p>"+
+        (x.sources && x.sources.length ? '<div class="ev-meta">来源：'+ esc(x.sources.join("；")) + "</div>": "") +
         "</div></article>";
     });
     return html + "</div>";
   }
 
-  /* 数值清洗：把 "总分 375 分" 这类文本转成数字 */
+  /* 数值清洗：把 "总分 375 分"这类文本转成数字 */
   function toNum(v) {
     if (v == null) return null;
     const n = Number(String(v).replace(/[^\d.]/g, ""));
-    return isFinite(n) && n > 0 ? n : null;
+    return isFinite(n) && n >0 ? n : null;
   }
 
   /* 静默写入本机记录（后台累积，界面不提供入口；同校同专业同年份去重） */
   function recordSilently(rec) {
     if (!rec || !rec.school || !rec.year || !rec.total) return null;
     const list = dbLoad();
-    const dup = list.some((r) => r.school === rec.school && (r.major || "") === (rec.major || "") && Number(r.year) === Number(rec.year));
+    const dup = list.some((r) =>r.school === rec.school && (r.major || "") === (rec.major || "") && Number(r.year) === Number(rec.year));
     if (dup) return null;
     return dbAdd(rec);
   }
@@ -3060,22 +3169,22 @@ window.KY = {
     /* 1) 结论候选：用联网核对结果替换 */
     const cb = $("concl-block");
     if (cb && d.conclusions && d.conclusions.length) {
-      cb.innerHTML = '<div class="panel"><h2 class="panel-title">🎯 结论候选（按可信度排序）</h2>' +
-        '<p class="panel-sub">已联网核对公开信息后整理；百分比为可信度评分，非官方概率。</p>' +
+      cb.innerHTML = '<div class="panel"><h2 class="panel-title">结论候选（按可信度排序）</h2>'+
+        '<p class="panel-sub">已联网核对公开信息后整理；百分比为可信度评分，非官方概率。</p>'+
         conclusionsHTML(d.conclusions) + "</div>";
     }
     /* 1b) 考试科目与各科分数要求：联网结果同样展示，保持与本地库一致的完整度 */
     if (d.subjects && d.subjects.length) {
-      const srows = d.subjects.map((s) => {
-        const full = s.full == null ? "" : (Number(s.full) || s.full);
-        return '<tr><td class="mono">' + esc(s.code || "") + "</td><td>" + esc(s.name || "") +
-          '</td><td class="num">' + esc(String(full)) + "</td><td>" + esc(s.kind || "—") +
-          '</td><td class="num">' + esc(s.lineHint || "—") + "</td></tr>";
+      const srows = d.subjects.map((s) =>{
+        const full = s.full == null ? "": (Number(s.full) || s.full);
+        return '<tr><td class="mono">'+ esc(s.code || "") + "</td><td>"+ esc(s.name || "") +
+          '</td><td class="num">'+ esc(String(full)) + "</td><td>"+ esc(s.kind || "—") +
+          '</td><td class="num">'+ esc(s.lineHint || "—") + "</td></tr>";
       }).join("");
-      const stotal = d.subjects.reduce((a, s) => a + (Number(s.full) || 0), 0);
-      const sp = '<div class="panel"><h2 class="panel-title">📚 考试科目与各科分数要求（联网核对）</h2>' +
-        '<p class="panel-sub">依据联网检索到的招生简章整理，初试满分合计 ' + (stotal || "—") + ' 分；单科线以院校当年公告为准。</p>' +
-        '<div class="table-wrap"><table><thead><tr><th>科目代码</th><th>科目名称</th><th>满分</th><th>类型</th><th>单科线(估)</th></tr></thead><tbody>' +
+      const stotal = d.subjects.reduce((a, s) =>a + (Number(s.full) || 0), 0);
+      const sp = '<div class="panel"><h2 class="panel-title">考试科目与各科分数要求（联网核对）</h2>'+
+        '<p class="panel-sub">依据联网检索到的招生简章整理，初试满分合计 '+ (stotal || "—") + '分；单科线以院校当年公告为准。</p>'+
+        '<div class="table-wrap"><table><thead><tr><th>科目代码</th><th>科目名称</th><th>满分</th><th>类型</th><th>单科线(估)</th></tr></thead><tbody>'+
         srows + "</tbody></table></div></div>";
       const sb = $("ai-subject-block");
       if (sb) sb.insertAdjacentHTML("afterbegin", sp);
@@ -3088,13 +3197,13 @@ window.KY = {
     const offb = $("official-block");
     if (offb && d.sources && d.sources.length) {
       const linksBox = offb.querySelector(".links");
-      const httpSrc = d.sources.filter((s) => /^https?:\/\//i.test(String(s.url || "")));
+      const httpSrc = d.sources.filter((s) =>/^https?:\/\//i.test(String(s.url || "")));
       if (linksBox && httpSrc.length) {
         linksBox.insertAdjacentHTML("afterbegin", httpSrc.slice(0, 4).map((s) =>
-          '<div class="link-row"><div><div class="lk-name">' + esc(s.name || "联网来源") +
-          '</div><div class="lk-meta">' + esc(s.url) + (s.year ? " · " + esc(s.year) : "") +
-          '</div></div><a class="btn btn-sm btn-out" href="' + esc(s.url) +
-          '" target="_blank" rel="noopener noreferrer">打开 ↗</a></div>').join(""));
+          '<div class="link-row"><div><div class="lk-name">'+ esc(s.name || "联网来源") +
+          '</div><div class="lk-meta">'+ esc(s.url) + (s.year ? "· "+ esc(s.year) : "") +
+          '</div></div><a class="btn btn-sm btn-out"href="'+ esc(s.url) +
+          '"target="_blank"rel="noopener noreferrer">打开 ↗</a></div>').join(""));
       }
     }
     /* 2) 官方复试线 */
@@ -3102,40 +3211,40 @@ window.KY = {
     if (ob && d.officialLine && d.officialLine.total) {
       const realUrl = /^https?:\/\//i.test(String(d.officialLine.url || "")) ? String(d.officialLine.url) : "";
       ob.insertAdjacentHTML("afterbegin",
-        '<div class="panel"><h2 class="panel-title">' +
-          (realUrl ? "✅ 官方复试线（联网核对）" : "📊 多方一致参考值（未获官方文件）") + "</h2>" +
-        '<div class="link-row"><div><div class="lk-name">' + esc(d.school || "") + " " + esc(d.major || "") + "（" + esc(d.year || "") + "）</div>" +
-        '<div class="lk-meta">总分 ' + esc(d.officialLine.total) + (d.officialLine.s1 ? " · 单科 " + esc(d.officialLine.s1) + "/" + esc(d.officialLine.s2) : "") + "</div></div>" +
-        (realUrl ? '<a class="btn btn-sm btn-out" href="' + esc(realUrl) + '" target="_blank" rel="noopener noreferrer">官网公告 ↗</a>' : "") +
-        "</div>" +
-        (realUrl ? "" : '<p class="panel-sub" style="margin:10px 0 0">未检索到院校官网可直接打开的公告页，上值为多个公开来源相互一致的记录，仅供参考，请以院校研究生院官网为准。</p>') +
+        '<div class="panel"><h2 class="panel-title">'+
+          (realUrl ? "官方复试线（联网核对）": "多方一致参考值（未获官方文件）") + "</h2>"+
+        '<div class="link-row"><div><div class="lk-name">'+ esc(d.school || "") + ""+ esc(d.major || "") + "（"+ esc(d.year || "") + "）</div>"+
+        '<div class="lk-meta">总分 '+ esc(d.officialLine.total) + (d.officialLine.s1 ? "· 单科 "+ esc(d.officialLine.s1) + "/"+ esc(d.officialLine.s2) : "") + "</div></div>"+
+        (realUrl ? '<a class="btn btn-sm btn-out"href="'+ esc(realUrl) + '"target="_blank"rel="noopener noreferrer">官网公告 ↗</a>': "") +
+        "</div>"+
+        (realUrl ? "": '<p class="panel-sub"style="margin:10px 0 0">未检索到院校官网可直接打开的公告页，上值为多个公开来源相互一致的记录，仅供参考，请以院校研究生院官网为准。</p>') +
         "</div>");
       recordSilently({
         school: d.school || "", major: d.major || "", year: Number(d.year) || 0,
         total: toNum(d.officialLine.total), s1: toNum(d.officialLine.s1), s2: toNum(d.officialLine.s2),
-        source: realUrl ? "研究生院官网" : "多方一致参考值", url: realUrl, note: "联网核对自动记录",
-        discipline: (function () { const dd = findDiscipline((d.school || "") + " " + (d.major || "")); return dd ? dd.name : ""; })()
+        source: realUrl ? "研究生院官网": "多方一致参考值", url: realUrl, note: "联网核对自动记录",
+        discipline: (function () { const dd = findDiscipline((d.school || "") + ""+ (d.major || "")); return dd ? dd.name : ""; })()
       });
     }
     /* 3) 分数分析补充 */
     const ab = $("analysis-block");
     if (ab && d.analysis) {
       const a = d.analysis;
-      const li = (a.overview ? "<li>" + esc(a.overview) + "</li>" : "") +
-        (a.trend ? "<li>趋势：" + esc(a.trend) + "</li>" : "") +
-        (a.safetyTarget ? "<li>建议安全目标分：" + esc(a.safetyTarget) + "</li>" : "") +
-        (a.risks || []).map((r) => "<li>风险：" + esc(r) + "</li>").join("");
+      const li = (a.overview ? "<li>"+ esc(a.overview) + "</li>": "") +
+        (a.trend ? "<li>趋势："+ esc(a.trend) + "</li>": "") +
+        (a.safetyTarget ? "<li>建议安全目标分："+ esc(a.safetyTarget) + "</li>": "") +
+        (a.risks || []).map((r) =>"<li>风险："+ esc(r) + "</li>").join("");
       const panel = ab.querySelector(".panel");
-      if (panel && li) panel.insertAdjacentHTML("beforeend", '<ul class="notes">' + li + "</ul>");
-      if (panel && d.disagreements) panel.insertAdjacentHTML("beforeend", '<details open><summary>网络说法分歧说明</summary><p>' + esc(d.disagreements) + "</p></details>");
+      if (panel && li) panel.insertAdjacentHTML("beforeend", '<ul class="notes">'+ li + "</ul>");
+      if (panel && d.disagreements) panel.insertAdjacentHTML("beforeend", '<details open><summary>网络说法分歧说明</summary><p>'+ esc(d.disagreements) + "</p></details>");
     }
     /* 4) 来源并入证据 */
     const eb = $("evidence-block");
     if (eb && d.sources && d.sources.length) {
-      const authScore = (v) => (v === "高" ? 0.95 : v === "中" ? 0.7 : 0.45);
-      const rows = d.sources.map((s) => '<div class="ev"><div><div class="ev-name">' + esc(s.name || "") + "</div>" +
-        '<div class="ev-meta">' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.url) + "</a>" : "") + (s.year ? " · " + esc(s.year) : "") + "</div></div>" +
-        '<span class="auth ' + (authScore(s.authority) >= 0.85 ? "high" : authScore(s.authority) >= 0.6 ? "mid" : "low") + '">权威度' + esc(s.authority || "低") + "</span></div>").join("");
+      const authScore = (v) =>(v === "高"? 0.95 : v === "中"? 0.7 : 0.45);
+      const rows = d.sources.map((s) =>'<div class="ev"><div><div class="ev-name">'+ esc(s.name || "") + "</div>"+
+        '<div class="ev-meta">'+ (s.url ? '<a href="'+ esc(s.url) + '"target="_blank"rel="noopener noreferrer">'+ esc(s.url) + "</a>": "") + (s.year ? "· "+ esc(s.year) : "") + "</div></div>"+
+        '<span class="auth '+ (authScore(s.authority) >= 0.85 ? "high": authScore(s.authority) >= 0.6 ? "mid": "low") + '">权威度'+ esc(s.authority || "低") + "</span></div>").join("");
       const inner = eb.querySelector(".evidence");
       if (inner) inner.insertAdjacentHTML("afterbegin", rows);
     }
@@ -3143,60 +3252,60 @@ window.KY = {
 
   function renderAI(d, out) {
     const c = d.conclusions || [];
-    const authScore = (v) => (v === "高" ? 0.95 : v === "中" ? 0.7 : 0.45);
-    let html = '<div class="panel"><h2 class="panel-title">🤖 大模型整理结果</h2>' +
+    const authScore = (v) =>(v === "高"? 0.95 : v === "中"? 0.7 : 0.45);
+    let html = '<div class="panel"><h2 class="panel-title">大模型整理结果</h2>'+
       '<p class="panel-sub">以下为大模型联网整理输出，仍请以院校官网为准。</p>';
     if (d.officialLine && d.officialLine.total) {
-      html += '<div class="link-row" style="margin-bottom:14px"><div><div class="lk-name">官方复试线：' + esc(d.school || "") + " " + esc(d.major || "") + "（" + esc(d.year || "") + "）</div>" +
-        '<div class="lk-meta">总分 ' + esc(d.officialLine.total) + (d.officialLine.s1 ? " · 单科 " + esc(d.officialLine.s1) + "/" + esc(d.officialLine.s2) : "") + "</div></div>" +
-        (d.officialLine.url ? '<a class="btn btn-sm btn-out" href="' + esc(d.officialLine.url) + '" target="_blank" rel="noopener noreferrer">官网公告 ↗</a>' : "") + "</div>";
+      html += '<div class="link-row"style="margin-bottom:14px"><div><div class="lk-name">官方复试线：'+ esc(d.school || "") + ""+ esc(d.major || "") + "（"+ esc(d.year || "") + "）</div>"+
+        '<div class="lk-meta">总分 '+ esc(d.officialLine.total) + (d.officialLine.s1 ? "· 单科 "+ esc(d.officialLine.s1) + "/"+ esc(d.officialLine.s2) : "") + "</div></div>"+
+        (d.officialLine.url ? '<a class="btn btn-sm btn-out"href="'+ esc(d.officialLine.url) + '"target="_blank"rel="noopener noreferrer">官网公告 ↗</a>': "") + "</div>";
     }
     if (c.length) {
       html += '<div class="conclusions">';
-      c.slice(0, 3).forEach((x, i) => {
+      c.slice(0, 3).forEach((x, i) =>{
         const p = Math.max(1, Math.min(99, Number(x.probability) || 0));
-        html += '<article class="conc rank-' + (i + 1) + '">' +
-          '<div class="ring" style="--p:' + p + ';--rc:' + (i === 0 ? "var(--ok)" : i === 1 ? "var(--accent)" : "var(--text-dim2)") + '">' +
-            '<div class="ring-inner"><div class="ring-num">' + p + '<small>%</small></div><div class="ring-cap">可能性</div></div></div>' +
-          '<div class="conc-body"><span class="badge ' + (i === 0 ? "badge-green" : "badge-blue") + '">第 ' + (i + 1) + ' 可能</span>' +
-          "<h3>" + esc(x.title || "") + "</h3>" +
-          '<div class="conc-value">' + esc(x.value || "") + "</div>" +
-          "<p>" + esc(x.reasoning || "") + "</p>" +
-          (x.sources && x.sources.length ? '<div class="ev-meta">来源：' + esc(x.sources.join("；")) + "</div>" : "") +
+        html += '<article class="conc rank-'+ (i + 1) + '">'+
+          '<div class="ring"style="--p:'+ p + ';--rc:'+ (i === 0 ? "var(--ok)": i === 1 ? "var(--accent)": "var(--text-dim2)") + '">'+
+            '<div class="ring-inner"><div class="ring-num">'+ p + '<small>%</small></div><div class="ring-cap">可能性</div></div></div>'+
+          '<div class="conc-body"><span class="badge '+ (i === 0 ? "badge-green": "badge-blue") + '">第 '+ (i + 1) + '可能</span>'+
+          "<h3>"+ esc(x.title || "") + "</h3>"+
+          '<div class="conc-value">'+ esc(x.value || "") + "</div>"+
+          "<p>"+ esc(x.reasoning || "") + "</p>"+
+          (x.sources && x.sources.length ? '<div class="ev-meta">来源：'+ esc(x.sources.join("；")) + "</div>": "") +
           "</div></article>";
       });
       html += "</div>";
     }
     if (d.subjects && d.subjects.length) {
-      html += '<h3 class="panel-title" style="margin-top:20px">📚 考试科目（AI）</h3><div class="table-wrap"><table><thead><tr><th>代码</th><th>科目</th><th>满分</th><th>分数要求</th></tr></thead><tbody>' +
-        d.subjects.map((s) => '<tr><td class="mono">' + esc(s.code) + "</td><td>" + esc(s.name) + '</td><td class="num">' + esc(s.full) + '</td><td class="num">' + esc(s.lineHint || "—") + "</td></tr>").join("") +
+      html += '<h3 class="panel-title"style="margin-top:20px">考试科目（AI）</h3><div class="table-wrap"><table><thead><tr><th>代码</th><th>科目</th><th>满分</th><th>分数要求</th></tr></thead><tbody>'+
+        d.subjects.map((s) =>'<tr><td class="mono">'+ esc(s.code) + "</td><td>"+ esc(s.name) + '</td><td class="num">'+ esc(s.full) + '</td><td class="num">'+ esc(s.lineHint || "—") + "</td></tr>").join("") +
         "</tbody></table></div>";
     }
     if (d.analysis) {
       const a = d.analysis;
-      html += '<h3 class="panel-title" style="margin-top:20px">🧮 分数分析（AI）</h3><ul class="notes">' +
-        (a.overview ? "<li>" + esc(a.overview) + "</li>" : "") +
-        (a.trend ? "<li>趋势：" + esc(a.trend) + "</li>" : "") +
-        (a.safetyTarget ? "<li>建议安全目标分：" + esc(a.safetyTarget) + "</li>" : "") +
-        (a.risks || []).map((r) => "<li>风险：" + esc(r) + "</li>").join("") + "</ul>";
+      html += '<h3 class="panel-title"style="margin-top:20px">分数分析（AI）</h3><ul class="notes">'+
+        (a.overview ? "<li>"+ esc(a.overview) + "</li>": "") +
+        (a.trend ? "<li>趋势："+ esc(a.trend) + "</li>": "") +
+        (a.safetyTarget ? "<li>建议安全目标分："+ esc(a.safetyTarget) + "</li>": "") +
+        (a.risks || []).map((r) =>"<li>风险："+ esc(r) + "</li>").join("") + "</ul>";
     }
-    if (d.disagreements) html += '<details open><summary>网络说法分歧说明</summary><p>' + esc(d.disagreements) + "</p></details>";
+    if (d.disagreements) html += '<details open><summary>网络说法分歧说明</summary><p>'+ esc(d.disagreements) + "</p></details>";
     if (d.sources && d.sources.length) {
-      html += '<h3 class="panel-title" style="margin-top:20px">🔎 来源（AI）</h3><div class="evidence">' +
-        d.sources.map((s) => '<div class="ev"><div><div class="ev-name">' + esc(s.name || "") + "</div>" +
-          '<div class="ev-meta">' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.url) + "</a>" : "") + (s.year ? " · " + esc(s.year) : "") + "</div></div>" +
-          '<span class="auth ' + (authScore(s.authority) >= 0.85 ? "high" : authScore(s.authority) >= 0.6 ? "mid" : "low") + '">权威度' + esc(s.authority || "低") + "</span></div>").join("") + "</div>";
+      html += '<h3 class="panel-title"style="margin-top:20px">来源（AI）</h3><div class="evidence">'+
+        d.sources.map((s) =>'<div class="ev"><div><div class="ev-name">'+ esc(s.name || "") + "</div>"+
+          '<div class="ev-meta">'+ (s.url ? '<a href="'+ esc(s.url) + '"target="_blank"rel="noopener noreferrer">'+ esc(s.url) + "</a>": "") + (s.year ? "· "+ esc(s.year) : "") + "</div></div>"+
+          '<span class="auth '+ (authScore(s.authority) >= 0.85 ? "high": authScore(s.authority) >= 0.6 ? "mid": "low") + '">权威度'+ esc(s.authority || "低") + "</span></div>").join("") + "</div>";
     }
     if (d.officialLine && d.officialLine.total) {
-      html += '<div class="live-links"><button class="btn btn-primary" id="btn-ai-save">📚 把该官方分数线存入资料库</button></div>';
+      html += '<div class="live-links"><button class="btn btn-primary"id="btn-ai-save">把该官方分数线存入资料库</button></div>';
     }
     html += "</div>";
     out.innerHTML = html;
     const save = $("btn-ai-save");
-    if (save) save.addEventListener("click", () => {
-      openDb({ raw: "", year: d.year, prefill: { school: d.school, major: d.major, total: d.officialLine.total, s1: d.officialLine.s1, s2: d.officialLine.s2, url: d.officialLine.url, source: "研究生院官网" } });
+    if (save) save.addEventListener("click", () =>{
+      openDb({ raw: "", year: d.year, prefill: { school: d.school, major: d.major, total: d.officialLine.total, s1: d.officialLine.s1, s2: d.officialLine.s2, url: d.officialLine.url, source: "研究生院官网"} });
     });
-    out.scrollIntoView({ behavior: "smooth", block: "start" });
+    out.scrollIntoView({ behavior: "smooth", block: "start"});
   }
 
   /* ============================================================
@@ -3205,13 +3314,13 @@ window.KY = {
   function dbRenderList() {
     const list = dbLoad();
     const box = $("db-list");
-    $("db-count").textContent = list.length ? "已收录 " + list.length + " 条数据（搜索时优先调用）" : "资料库为空 —— 记录一条试试，之后搜索会优先调用它。";
+    $("db-count").textContent = list.length ? "已收录 "+ list.length + "条数据（搜索时优先调用）": "资料库为空 —— 记录一条试试，之后搜索会优先调用它。";
     if (!list.length) { box.innerHTML = ""; return; }
     box.innerHTML = list.map((r) =>
-      '<div class="db-item"><div><div class="db-t">' + esc(r.school || "—") + " · " + esc(r.major || "—") + "（" + esc(r.year || "—") + "）</div>" +
-      '<div class="db-m">总分 ' + esc(r.total) + (r.s1 ? " · 单科 " + esc(r.s1) + "/" + esc(r.s2 || "—") : "") + " · " + esc(r.source || "—") +
-      " · 权威度 " + Math.round((r.auth || 0.6) * 100) + (r.note ? " · " + esc(r.note) : "") + "</div></div>" +
-      '<button class="btn btn-del" data-id="' + esc(r.id) + '">删除</button></div>'
+      '<div class="db-item"><div><div class="db-t">'+ esc(r.school || "—") + "· "+ esc(r.major || "—") + "（"+ esc(r.year || "—") + "）</div>"+
+      '<div class="db-m">总分 '+ esc(r.total) + (r.s1 ? "· 单科 "+ esc(r.s1) + "/"+ esc(r.s2 || "—") : "") + "· "+ esc(r.source || "—") +
+      "· 权威度 "+ Math.round((r.auth || 0.6) * 100) + (r.note ? "· "+ esc(r.note) : "") + "</div></div>"+
+      '<button class="btn btn-del"data-id="'+ esc(r.id) + '">删除</button></div>'
     ).join("");
   }
 
@@ -3259,54 +3368,54 @@ window.KY = {
       s1: $("db-s1").value ? Number($("db-s1").value) : null,
       s2: $("db-s2").value ? Number($("db-s2").value) : null,
       source: $("db-source").value, url: $("db-url").value.trim(), note: $("db-note").value.trim(),
-      discipline: findDiscipline(school + " " + major) ? findDiscipline(school + " " + major).name : ""
+      discipline: findDiscipline(school + ""+ major) ? findDiscipline(school + ""+ major).name : ""
     });
-    toast("已存入资料库：权威度 " + Math.round(rec.auth * 100) + "，搜索将优先调用");
-    ["db-total", "db-s1", "db-s2", "db-url", "db-note"].forEach((k) => ($(k).value = ""));
+    toast("已存入资料库：权威度 "+ Math.round(rec.auth * 100) + "，搜索将优先调用");
+    ["db-total", "db-s1", "db-s2", "db-url", "db-note"].forEach((k) =>($(k).value = ""));
     dbRenderList();
   }
 
   function dbExport() {
     const data = JSON.stringify(dbLoad(), null, 2);
-    const blob = new Blob([data], { type: "application/json" });
+    const blob = new Blob([data], { type: "application/json"});
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "kaoyan-database.json";
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setTimeout(() =>URL.revokeObjectURL(a.href), 1000);
     toast("已导出 JSON");
   }
 
   function dbImport(file) {
     const fr = new FileReader();
-    fr.onload = () => {
+    fr.onload = () =>{
       try {
         const arr = JSON.parse(String(fr.result));
         if (!Array.isArray(arr)) throw new Error("不是数组");
         const list = dbLoad();
         let n = 0;
-        arr.forEach((r) => {
+        arr.forEach((r) =>{
           if (!r || r.total == null) return;
-          r.id = "r" + Date.now() + Math.floor(Math.random() * 100000) + n;
+          r.id = "r"+ Date.now() + Math.floor(Math.random() * 100000) + n;
           r.auth = r.auth != null ? r.auth : (DB_AUTH[r.source] != null ? DB_AUTH[r.source] : 0.6);
           list.unshift(r); n++;
         });
         dbSave(list);
         dbRenderList();
-        toast("已导入 " + n + " 条数据");
-      } catch (e) { toast("导入失败：" + e.message); }
+        toast("已导入 "+ n + "条数据");
+      } catch (e) { toast("导入失败："+ e.message); }
     };
     fr.readAsText(file);
   }
 
   function initDbDialog() {
     const dlg = $("dlg-db");
-    $("btn-db").addEventListener("click", () => openDb(null));
-    $("db-close").addEventListener("click", () => dlg.close());
+    $("btn-db").addEventListener("click", () =>openDb(null));
+    $("db-close").addEventListener("click", () =>dlg.close());
     $("db-add").addEventListener("click", dbAddFromForm);
     $("db-export").addEventListener("click", dbExport);
-    $("db-import-file").addEventListener("change", (e) => { if (e.target.files[0]) dbImport(e.target.files[0]); e.target.value = ""; });
-    $("db-list").addEventListener("click", (e) => {
+    $("db-import-file").addEventListener("change", (e) =>{ if (e.target.files[0]) dbImport(e.target.files[0]); e.target.value = ""; });
+    $("db-list").addEventListener("click", (e) =>{
       const id = e.target.getAttribute && e.target.getAttribute("data-id");
       if (id) { dbRemove(id); dbRenderList(); toast("已删除"); }
     });
@@ -3319,36 +3428,36 @@ window.KY = {
     const ys = $("year");
     for (let y = 2026; y >= 2000; y--) {
       const o = document.createElement("option");
-      o.value = y; o.textContent = y + " 年";
+      o.value = y; o.textContent = y + "年";
       if (y === 2024) o.selected = true;
       ys.appendChild(o);
     }
 
     const examples = ["清华大学 计算机科学与技术", "北京大学 金融学", "复旦大学 临床医学", "浙江大学 电子信息", "武汉大学 马克思主义理论", "四川大学 会计专硕"];
-    $("chips").innerHTML = examples.map((e) => '<span class="chip" data-q="' + esc(e) + '">' + esc(e) + "</span>").join("");
-    $("chips").addEventListener("click", (ev) => {
+    $("chips").innerHTML = examples.map((e) =>'<span class="chip"data-q="'+ esc(e) + '">'+ esc(e) + "</span>").join("");
+    $("chips").addEventListener("click", (ev) =>{
       const q = ev.target.getAttribute("data-q");
       if (q) { $("q").value = q; doSearch(); }
     });
 
     $("btn-search").addEventListener("click", doSearch);
-    $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
+    $("q").addEventListener("keydown", (e) =>{ if (e.key === "Enter") doSearch(); });
 
     const dlg = $("dlg");
-    $("btn-settings").addEventListener("click", () => {
+    $("btn-settings").addEventListener("click", () =>{
       const c = getCfg();
       $("api-base").value = c.baseUrl || "";
       $("api-key").value = c.apiKey || "";
       $("api-model").value = c.model || "gpt-4o-mini";
       dlg.showModal();
     });
-    $("btn-save").addEventListener("click", () => {
+    $("btn-save").addEventListener("click", () =>{
       setCfg({ baseUrl: $("api-base").value.trim(), apiKey: $("api-key").value.trim(), model: $("api-model").value.trim() });
       toast("已保存到本机浏览器");
       dlg.close();
     });
-    $("btn-close").addEventListener("click", () => dlg.close());
-    $("btn-clear").addEventListener("click", () => { localStorage.removeItem("ky_ai_cfg"); $("api-base").value = ""; $("api-key").value = ""; toast("已清除配置"); });
+    $("btn-close").addEventListener("click", () =>dlg.close());
+    $("btn-clear").addEventListener("click", () =>{ localStorage.removeItem("ky_ai_cfg"); $("api-base").value = ""; $("api-key").value = ""; toast("已清除配置"); });
 
     $("q").value = "复旦大学 计算机科学与技术";
     doSearch();
